@@ -1,12 +1,18 @@
 // Gesture handler must load before navigation modules (Expo Router requirement).
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import "../global.css";
+import "../lib/shop/rtl";
+import { NotoKufiArabic_700Bold } from "@expo-google-fonts/noto-kufi-arabic/700Bold";
+import { Vazirmatn_400Regular } from "@expo-google-fonts/vazirmatn/400Regular";
+import { Vazirmatn_500Medium } from "@expo-google-fonts/vazirmatn/500Medium";
+import { Vazirmatn_700Bold } from "@expo-google-fonts/vazirmatn/700Bold";
+import { useFonts } from "expo-font";
 import Constants from "expo-constants";
 import { Stack, ThemeProvider } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { colorScheme } from "nativewind";
 import { useLayoutEffect } from "react";
-import { Platform } from "react-native";
+import { Platform, View } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { LovablePreviewErrorReporter } from "../components/lovable-preview-error-reporter";
@@ -17,7 +23,9 @@ import { platformStackOptions } from "../components/native/stackOptions";
 import { OSBridge } from "../components/os/OSBridge";
 import { ExpandHost } from "../components/ui/ExpandCard";
 import { ReduceMotionSync, useEntranceReady } from "../lib/motion";
-import { navigationThemes, useAppColorScheme } from "../lib/theme";
+import { rtl } from "../lib/shop/rtl";
+import { ShopProvider } from "../lib/shop/store";
+import { navigationThemes, palette, useAppColorScheme } from "../lib/theme";
 import { ToastHost } from "../components/ui/Toast";
 
 // Only Quick view has a document; the phone's type check has no DOM types.
@@ -57,6 +65,8 @@ export const unstable_settings = {
 export default function RootLayout() {
   const scheme = useAppColorScheme();
   const entranceReady = useEntranceReady();
+  const [fontsLoaded, fontError] = useFonts({ NotoKufiArabic_700Bold, Vazirmatn_400Regular, Vazirmatn_500Medium, Vazirmatn_700Bold });
+  const colors = palette[scheme];
 
   useLayoutEffect(() => {
     // Native applies app.json's userInterfaceStyle itself; on web nothing reads it, so seed NativeWind's store.
@@ -71,7 +81,7 @@ export default function RootLayout() {
   }, [scheme]);
 
   // A few milliseconds on Android and web, while storage answers which screens have had their entrance.
-  if (!entranceReady) return null;
+  if (!entranceReady || !(fontsLoaded || fontError)) return null;
 
   return (
     // Native gesture components need this root, and Expo Router does not provide it.
@@ -85,15 +95,33 @@ export default function RootLayout() {
                 <ReduceMotionSync />
                 <OSBridge />
                 <StatusBar style="auto" />
-                <ExpandHost>
-                  <Stack
-                    screenOptions={{
-                      headerShown: false,
-                      ...platformStackOptions,
-                    }}
-                  />
-                </ExpandHost>
-                <ToastHost />
+                <ShopProvider>
+                  <ExpandHost>
+                    {/* Arabic, right to left, on every phone language. */}
+                    <View style={[{ flex: 1 }, rtl]}>
+                      <Stack
+                        screenOptions={{
+                          headerShown: false,
+                          ...platformStackOptions,
+                          headerBackButtonDisplayMode: "minimal",
+                          headerShadowVisible: false,
+                          headerTintColor: colors.primary,
+                          headerTitleStyle: { fontFamily: "NotoKufiArabic_700Bold", color: colors.foreground },
+                          headerStyle: Platform.OS === "web" ? { backgroundColor: colors.background } : undefined,
+                          contentStyle: { backgroundColor: colors.background },
+                        }}
+                      >
+                        <Stack.Screen name="(tabs)" />
+                        <Stack.Screen name="product/[id]" />
+                        <Stack.Screen name="category/[id]" options={{ headerShown: true, title: "" }} />
+                        <Stack.Screen name="favorites" options={{ headerShown: true, title: "المفضلة" }} />
+                        <Stack.Screen name="checkout" options={{ headerShown: true, title: "بيانات التوصيل" }} />
+                        <Stack.Screen name="search" options={{ headerShown: true, title: "بحث" }} />
+                      </Stack>
+                    </View>
+                  </ExpandHost>
+                  <ToastHost />
+                </ShopProvider>
               </ThemeProvider>
             </LovableSimulatorGuard>
           </LovablePreviewSafeArea>
