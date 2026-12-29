@@ -4,10 +4,10 @@ import { router, useIsFocused } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import type { SFSymbol } from "expo-symbols";
 import { useState } from "react";
-import { FlatList, Linking, Platform, Pressable, Share, View } from "react-native";
+import { FlatList, Linking, Pressable, Share, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { useTabBarClearance } from "@/components/floating-tab-bar";
+import { useTabBarClearance } from "@/components/shop/TabBar";
 import { Icon } from "@/components/shop/Icon";
 import { T } from "@/components/shop/T";
 import { tick } from "@/lib/haptics";
@@ -24,10 +24,9 @@ export default function ReelsScreen() {
   const focused = useIsFocused();
   const [height, setHeight] = useState(0);
   const [liked, setLiked] = useState<readonly string[]>([]);
-  // One reel fills the screen; in Quick view it stops above the floating tab bar.
+  // One reel fills the screen down to the tab bar.
   const page = Math.max(0, height - clearance);
-  // On iPhone the reel runs under the glass tab bar, so its words stay above it.
-  const bottom = Platform.OS === "ios" ? Math.max(insets.bottom, 34) + 56 : space.inset;
+  const bottom = space.inset;
 
   return (
     <View className="flex-1 bg-background" style={rtl} onLayout={(e) => setHeight(e.nativeEvent.layout.height)}>

@@ -1,47 +1,72 @@
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
-import { router, useIsFocused, type Href } from "expo-router";
+import { router, useIsFocused } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import { Platform, Pressable, useWindowDimensions, View } from "react-native";
+import { useMemo, useState } from "react";
+import { FlatList, Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { useTabBarClearance } from "@/components/floating-tab-bar";
+import { AdCard } from "@/components/shop/ads";
+import { BANNER_HEIGHT, BannerCarousel } from "@/components/shop/BannerCarousel";
 import { Icon } from "@/components/shop/Icon";
 import { ProductCard } from "@/components/shop/ProductCard";
-import { ProductGrid } from "@/components/shop/ProductGrid";
 import { T } from "@/components/shop/T";
+import { useTabBarClearance } from "@/components/shop/TabBar";
 import { HList, SectionHeader } from "@/components/shop/ui";
+import { useColumns } from "@/lib/layout";
+import { buildFeed, type FeedRow } from "@/lib/shop/ads";
 import { scrim, store } from "@/lib/shop/brand";
-import { banners, brands, categories, offers, products, type Banner, type Category } from "@/lib/shop/data";
+import { banners, brands, categories, offers, type Category } from "@/lib/shop/data";
 import { rtl } from "@/lib/shop/rtl";
 import { useShop } from "@/lib/shop/store";
-import { READABLE_WIDTH } from "@/lib/layout";
 import { space, useThemeColors } from "@/lib/theme";
-
-const BANNER_HEIGHT = 176;
 
 export default function HomeScreen() {
   const insets = useSafeAreaInsets();
   const clearance = useTabBarClearance();
   const focused = useIsFocused();
+  const { columns, width } = useColumns(150);
+  // The feed grows by another round each time its end comes near, so it never runs out.
+  const [cycles, setCycles] = useState(2);
+  const rows = useMemo(() => buildFeed(cycles, columns), [cycles, columns]);
+
   return (
     <View className="flex-1 bg-background" style={rtl}>
       {focused ? <StatusBar style="light" /> : null}
-      <ProductGrid
-        products={products}
-        inTabs
-        bottom={clearance}
-        header={<HomeHeader top={Platform.OS === "ios" ? 0 : insets.top} />}
+      <FlatList<FeedRow>
+        data={rows}
+        keyExtractor={(row) => row.key}
+        showsVerticalScrollIndicator={false}
+        ListHeaderComponent={<HomeHeader top={insets.top} />}
+        ItemSeparatorComponent={Gap}
+        contentContainerStyle={{ paddingBottom: clearance + space.group }}
+        onEndReachedThreshold={1.5}
+        onEndReached={() => setCycles((c) => c + 1)}
+        renderItem={({ item }) =>
+          item.kind === "ad" ? (
+            <View className="px-margin">
+              <AdCard ad={item.ad} />
+            </View>
+          ) : (
+            <View className="flex-row gap-item px-margin">
+              {item.items.map((product) => (
+                <ProductCard key={product.id} product={product} width={width} />
+              ))}
+            </View>
+          )
+        }
       />
     </View>
   );
 }
 
+function Gap() {
+  return <View style={{ height: space.item }} />;
+}
+
 function HomeHeader({ top }: { top: number }) {
   const c = useThemeColors();
   const { count } = useShop();
-  const { width } = useWindowDimensions();
-  const bannerWidth = Math.min(width, READABLE_WIDTH) - space.margin * 2;
   const deals = offers();
 
   return (
@@ -90,12 +115,7 @@ function HomeHeader({ top }: { top: number }) {
         </Pressable>
 
         <View className="mt-inset">
-          <HList
-            data={banners}
-            keyExtractor={(b) => b.id}
-            snap={bannerWidth + space.item}
-            renderItem={(banner) => <BannerCard banner={banner} width={bannerWidth} />}
-          />
+          <BannerCarousel banners={banners} />
         </View>
       </View>
 
@@ -105,7 +125,7 @@ function HomeHeader({ top }: { top: number }) {
       </View>
 
       <View className="gap-stack">
-        <SectionHeader title="عروض اليوم" action="كل العروض" href="/category/offers" />
+        <SectionHeader title="عروض اليوم" action="كل العروض" href="/offers" />
         <HList data={deals} keyExtractor={(p) => p.id} renderItem={(p) => <ProductCard product={p} width={172} />} />
       </View>
 
@@ -130,40 +150,8 @@ function HomeHeader({ top }: { top: number }) {
         />
       </View>
 
-      <SectionHeader title="كل المنتجات" />
+      <SectionHeader title="اكتشف المزيد" />
     </View>
-  );
-}
-
-function BannerCard({ banner, width }: { banner: Banner; width: number }) {
-  return (
-    <Pressable
-      accessibilityRole="link"
-      accessibilityLabel={`${banner.title}، ${banner.detail}`}
-      onPress={() => router.push(banner.href as Href)}
-      className="overflow-hidden rounded-card bg-primary active:opacity-90"
-      style={{ width, height: BANNER_HEIGHT }}
-    >
-      <Image source={banner.image} contentFit="cover" contentPosition="left" transition={200} style={{ position: "absolute", top: 0, bottom: 0, left: 0, right: 0 }} />
-      <LinearGradient
-        colors={[scrim.clear, scrim.deep]}
-        start={{ x: 0.25, y: 0 }}
-        end={{ x: 0.85, y: 0 }}
-        style={{ position: "absolute", top: 0, bottom: 0, left: 0, right: 0 }}
-      />
-      {/* The photographs keep their right half empty for these words. */}
-      <View className="flex-1 justify-center gap-stack p-inset" style={{ width: "62%" }}>
-        <T w="d" className="text-[20px] leading-[32px] text-white dark:text-white">
-          {banner.title}
-        </T>
-        <T className="text-[14px] leading-[22px] text-white/85 dark:text-white/85">{banner.detail}</T>
-        <View className="mt-inline self-start rounded-full bg-neon px-item">
-          <T w="b" className="text-[13px] leading-[28px] text-neon-foreground">
-            {banner.cta}
-          </T>
-        </View>
-      </View>
-    </Pressable>
   );
 }
 

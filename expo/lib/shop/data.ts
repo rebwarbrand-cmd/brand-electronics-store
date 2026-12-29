@@ -205,6 +205,14 @@ export const banners: readonly Banner[] = [
     image: require("../../assets/banners/banner-tv.jpg"),
     href: "/category/tv",
   },
+  {
+    id: "visit",
+    title: "زورونا في المعرض",
+    detail: "شاهد الجهاز عن قرب قبل أن تشتريه",
+    cta: "موقع المعرض",
+    image: require("../../assets/banners/storefront.jpg"),
+    href: "/store",
+  },
 ];
 
 export const OFFERS_ID = "offers";

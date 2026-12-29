@@ -1,10 +1,10 @@
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
-import { Platform, Pressable, ScrollView, View } from "react-native";
+import { Pressable, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { useTabBarClearance } from "@/components/floating-tab-bar";
+import { useTabBarClearance } from "@/components/shop/TabBar";
 import { Icon } from "@/components/shop/Icon";
 import { T } from "@/components/shop/T";
 import { scrim } from "@/lib/shop/brand";
@@ -17,7 +17,7 @@ export default function CategoriesScreen() {
   const insets = useSafeAreaInsets();
   const clearance = useTabBarClearance();
   const c = useThemeColors();
-  const top = Platform.OS === "ios" ? 0 : insets.top;
+  const top = insets.top;
   return (
     <View className="flex-1 bg-background" style={rtl}>
       <ScrollView

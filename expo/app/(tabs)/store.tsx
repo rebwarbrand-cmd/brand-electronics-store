@@ -4,7 +4,7 @@ import { StatusBar } from "expo-status-bar";
 import type { SFSymbol } from "expo-symbols";
 import { Linking, Pressable, ScrollView, View } from "react-native";
 
-import { useTabBarClearance } from "@/components/floating-tab-bar";
+import { useTabBarClearance } from "@/components/shop/TabBar";
 import { Icon } from "@/components/shop/Icon";
 import { T } from "@/components/shop/T";
 import { PrimaryButton, QuietButton } from "@/components/shop/ui";

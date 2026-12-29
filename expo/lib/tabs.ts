@@ -1,16 +1,15 @@
-import type { AndroidSymbol, SFSymbol } from "expo-symbols";
+import type { SFSymbol } from "expo-symbols";
 
-export type TabName = "index" | "reels" | "categories" | "store";
+export type TabName = "index" | "reels" | "offers" | "categories" | "store";
 
-// One list for both tab layouts, so Quick view cannot drift from the phones.
-export const TABS: readonly {
-  name: TabName;
-  title: string;
-  sf: { default: SFSymbol; selected: SFSymbol };
-  md: AndroidSymbol;
-}[] = [
-  { name: "index", title: "الرئيسية", sf: { default: "house", selected: "house.fill" }, md: "home" },
-  { name: "reels", title: "ريلز", sf: { default: "play.circle", selected: "play.circle.fill" }, md: "play_circle" },
-  { name: "categories", title: "الأقسام", sf: { default: "square.grid.2x2", selected: "square.grid.2x2.fill" }, md: "grid_view" },
-  { name: "store", title: "المعرض", sf: { default: "storefront", selected: "storefront.fill" }, md: "storefront" },
+/** The raised button in the middle of the bar. */
+export const CENTER_TAB: TabName = "offers";
+
+// The bottom bar, in reading order (right to left); the middle one is the offers button.
+export const TABS: readonly { name: TabName; title: string; icon: SFSymbol; selected: SFSymbol }[] = [
+  { name: "index", title: "الرئيسية", icon: "house", selected: "house.fill" },
+  { name: "reels", title: "ريلز", icon: "play.circle", selected: "play.circle.fill" },
+  { name: "offers", title: "عروض", icon: "flame.fill", selected: "flame.fill" },
+  { name: "categories", title: "الأقسام", icon: "square.grid.2x2", selected: "square.grid.2x2.fill" },
+  { name: "store", title: "المعرض", icon: "storefront", selected: "storefront.fill" },
 ];

@@ -1,5 +1,5 @@
 import type { ReactElement } from "react";
-import { FlatList, Platform, View } from "react-native";
+import { FlatList, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import type { Product } from "@/lib/shop/data";
@@ -23,12 +23,12 @@ export function ProductGrid({
   /** Extra room under the last row, e.g. the tab bar's clearance. */
   bottom?: number;
   top?: number;
-  /** A tab's root: the native tab bar already insets the bottom on a phone. */
+  /** A tab's root: `bottom` is the tab bar's clearance, which already holds the safe area. */
   inTabs?: boolean;
 }) {
   const insets = useSafeAreaInsets();
   const { columns, width } = useColumns(150);
-  const safeBottom = inTabs && Platform.OS !== "web" ? 0 : insets.bottom;
+  const safeBottom = inTabs ? 0 : insets.bottom;
   return (
     <FlatList
       key={columns}

@@ -18,5 +18,8 @@ export const store = {
   ],
 } as const;
 
+/** The showroom neon line, for animated views that take a style, not a class; same in light and dark. */
+export const neon = { fill: "#5ee08f", ink: "#0c2a1c" } as const;
+
 /** Scrims laid over photographs so white type stays readable; the same in light and dark. */
 export const scrim = { clear: "rgba(6,20,15,0)", soft: "rgba(6,20,15,0.45)", deep: "rgba(6,20,15,0.82)" } as const;
