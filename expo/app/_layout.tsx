@@ -114,6 +114,7 @@ export default function RootLayout() {
                         <Stack.Screen name="(tabs)" />
                         <Stack.Screen name="product/[id]" />
                         <Stack.Screen name="category/[id]" options={{ headerShown: true, title: "" }} />
+                        <Stack.Screen name="cart" options={{ headerShown: true, title: "السلة" }} />
                         <Stack.Screen name="favorites" options={{ headerShown: true, title: "المفضلة" }} />
                         <Stack.Screen name="checkout" options={{ headerShown: true, title: "بيانات التوصيل" }} />
                         <Stack.Screen name="search" options={{ headerShown: true, title: "بحث" }} />

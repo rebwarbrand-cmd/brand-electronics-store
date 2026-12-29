@@ -39,7 +39,7 @@ export default function HomeScreen() {
 
 function HomeHeader({ top }: { top: number }) {
   const c = useThemeColors();
-  const { favorites } = useShop();
+  const { count } = useShop();
   const { width } = useWindowDimensions();
   const bannerWidth = Math.min(width, READABLE_WIDTH) - space.margin * 2;
   const deals = offers();
@@ -64,11 +64,18 @@ function HomeHeader({ top }: { top: number }) {
           </View>
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={`المفضلة، ${favorites.length}`}
-            onPress={() => router.push("/favorites")}
+            accessibilityLabel={count ? `السلة، عدد القطع ${count}` : "السلة"}
+            onPress={() => router.push("/cart")}
             className="h-[44px] w-[44px] items-center justify-center rounded-control bg-white/15 active:opacity-60 dark:bg-white/15"
           >
-            <Icon name={favorites.length ? "heart.fill" : "heart"} size={22} color={c.primaryForeground} />
+            <Icon name={count ? "cart.fill" : "cart"} size={22} color={c.primaryForeground} />
+            {count > 0 ? (
+              <View className="absolute min-w-[20px] items-center rounded-full bg-neon px-inline" style={{ top: -6, end: -6 }}>
+                <T w="b" align="center" className="text-[12px] leading-[20px] text-neon-foreground" style={{ fontVariant: ["tabular-nums"] }}>
+                  {count}
+                </T>
+              </View>
+            ) : null}
           </Pressable>
         </View>
 

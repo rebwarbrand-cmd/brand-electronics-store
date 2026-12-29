@@ -232,3 +232,30 @@ export function searchProducts(query: string): Product[] {
     [p.name, p.brand, categoryName(p.category)].some((field) => field.toLowerCase().includes(q)),
   );
 }
+
+export type Reel = { id: string; title: string; url: string; category: string; cover: ImageSourcePropType };
+
+// The store's own Instagram reels, as listed on brandelectronic.store.
+export const reels: readonly Reel[] = [
+  {
+    id: "tvs",
+    title: "تلفزيونات جديدة",
+    url: "https://www.instagram.com/brand_electronic_ranya/reel/DhdFUqqoYt-/",
+    category: "tv",
+    cover: require("../../assets/reels/tvs.jpg"),
+  },
+  {
+    id: "samsung",
+    title: "شاشات سامسونج",
+    url: "https://www.instagram.com/brand_electronic_ranya/reel/DhYlBOtNsHD/",
+    category: "tv",
+    cover: require("../../assets/reels/samsung.jpg"),
+  },
+  {
+    id: "cookers",
+    title: "الطباخات",
+    url: "https://www.instagram.com/brand_electronic_ranya/reel/DhLu16shAfP/",
+    category: "cookers",
+    cover: require("../../assets/reels/cookers.jpg"),
+  },
+];

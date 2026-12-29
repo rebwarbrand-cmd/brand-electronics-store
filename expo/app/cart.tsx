@@ -1,9 +1,8 @@
 import { Image } from "expo-image";
 import { router } from "expo-router";
-import { FlatList, Platform, Pressable, View } from "react-native";
+import { FlatList, Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { useTabBarClearance } from "@/components/floating-tab-bar";
 import { Icon } from "@/components/shop/Icon";
 import { T } from "@/components/shop/T";
 import { EmptyNote, PrimaryButton, useDepth } from "@/components/shop/ui";
@@ -17,9 +16,7 @@ import { space, useThemeColors } from "@/lib/theme";
 
 export default function CartScreen() {
   const insets = useSafeAreaInsets();
-  const clearance = useTabBarClearance();
   const { lines, total, count } = useShop();
-  const top = Platform.OS === "ios" ? 0 : insets.top;
 
 
   return (
@@ -28,14 +25,9 @@ export default function CartScreen() {
         data={lines}
         keyExtractor={(l) => l.product.id}
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ ...readable, paddingTop: top + space.inset, paddingBottom: clearance + space.group, paddingHorizontal: space.margin, gap: space.item }}
+        contentContainerStyle={{ ...readable, paddingTop: space.inset, paddingBottom: insets.bottom + space.group, paddingHorizontal: space.margin, gap: space.item }}
         ListHeaderComponent={
-          <View className="flex-row items-baseline justify-between">
-            <T w="d" className="text-[28px] leading-[44px]">
-              السلة
-            </T>
-            {count > 0 ? <T className="text-muted-foreground">عدد القطع: {count}</T> : undefined}
-          </View>
+count > 0 ? <T className="text-muted-foreground">عدد القطع: {count}</T> : undefined
         }
         ListEmptyComponent={
           <EmptyNote
