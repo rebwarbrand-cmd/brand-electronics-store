@@ -1,6 +1,9 @@
+import { langNow, tr } from "./i18n";
+
 /** Iraqi dinar, grouped in thousands the way price tags are written: 599,000 د.ع */
 export function formatPrice(amount: number): string {
-  return `${Math.round(amount).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",")} د.ع`;
+  const n = Math.round(amount).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  return langNow() === "en" ? `${tr("price.currency")} ${n}` : `${n} ${tr("price.currency")}`;
 }
 
 /** Whole-number discount between the old and the current price; 0 when there is no real discount. */
@@ -19,13 +22,13 @@ export function cartCount(lines: readonly Pick<OrderLine, "qty">[]): number {
   return lines.reduce((sum, line) => sum + line.qty, 0);
 }
 
-/** The cart as a ready-to-send WhatsApp message to the store. */
+/** The cart as a ready-to-send WhatsApp message to the store, in the user's language. */
 export function whatsappOrderUrl(phone: string, lines: readonly OrderLine[]): string {
   const rows = lines.map((l) => `• ${l.name} × ${l.qty} — ${formatPrice(l.price * l.qty)}`);
-  const text = ["مرحباً، أود طلب الأجهزة التالية:", ...rows, `المجموع: ${formatPrice(cartTotal(lines))}`].join("\n");
+  const text = [tr("wa.orderHeader"), ...rows, tr("wa.total", { price: formatPrice(cartTotal(lines)) })].join("\n");
   return `https://wa.me/${phone}?text=${encodeURIComponent(text)}`;
 }
 
 export function whatsappAskUrl(phone: string, productName: string): string {
-  return `https://wa.me/${phone}?text=${encodeURIComponent(`مرحباً، أود الاستفسار عن: ${productName}`)}`;
+  return `https://wa.me/${phone}?text=${encodeURIComponent(tr("wa.ask", { name: productName }))}`;
 }

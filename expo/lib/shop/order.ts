@@ -20,11 +20,12 @@ export function normalizePhone(input: string): string | null {
 export type CustomerErrors = Partial<Record<"name" | "phone" | "city" | "address", string>>;
 
 export function validateCustomer(c: Customer): CustomerErrors {
+  // Values are i18n keys; the screen translates them in the user's language.
   const errors: CustomerErrors = {};
-  if (c.name.trim().length < 3) errors.name = "اكتب الاسم الكامل";
-  if (!normalizePhone(c.phone)) errors.phone = "اكتب رقم موبايل عراقي، مثل 0750 123 4567";
-  if (!c.city.trim()) errors.city = "اكتب المدينة";
-  if (c.address.trim().length < 5) errors.address = "اكتب الحي وأقرب نقطة دالة";
+  if (c.name.trim().length < 3) errors.name = "err.name";
+  if (!normalizePhone(c.phone)) errors.phone = "err.phone";
+  if (!c.city.trim()) errors.city = "err.city";
+  if (c.address.trim().length < 5) errors.address = "err.address";
   return errors;
 }
 

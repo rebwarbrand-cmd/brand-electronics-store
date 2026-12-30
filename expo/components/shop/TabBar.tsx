@@ -1,12 +1,14 @@
 import type { BottomTabBarProps } from "expo-router/js-tabs";
+import { router } from "expo-router";
 import { useEffect, useState } from "react";
 import { Pressable, View } from "react-native";
-import Animated, { useAnimatedStyle, useSharedValue, withSpring, withTiming } from "react-native-reanimated";
+import Animated, { useAnimatedStyle, useSharedValue, withSpring } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { tick } from "@/lib/haptics";
 import { useReduceMotion } from "@/lib/motion";
 import { neon } from "@/lib/shop/brand";
+import { dirNow, tr, useI18n } from "@/lib/shop/i18n";
 import { CENTER_TAB, TABS } from "@/lib/tabs";
 import { hairline, useThemeColors } from "@/lib/theme";
 import { useToastClearance } from "@/lib/toast-clearance";
@@ -21,6 +23,8 @@ const RAISE = 22;
 const CENTER = 62;
 const PILL_GAP = 6;
 
+type Route = BottomTabBarProps["state"]["routes"][number];
+
 /** Bottom space a tab screen's scroll content needs to clear the tab bar. */
 export function useTabBarClearance(): number {
   return BAR + useSafeAreaInsets().bottom;
@@ -29,26 +33,29 @@ export function useTabBarClearance(): number {
 /** The app's own tab bar: a grey pill slides to the chosen tab, and the offers button stands raised in the middle. */
 export function ShopTabBar({ state, descriptors, emitter, navigateToTab }: BottomTabBarProps) {
   const c = useThemeColors();
+  useI18n(); // labels and the bar's direction follow a language switch
   const insets = useSafeAreaInsets();
   const reduce = useReduceMotion();
   const [width, setWidth] = useState(0);
   useToastClearance(BAR + RAISE);
 
-  // Laid out left to right by hand so the pill's position is the same on every phone language: first tab on the right.
-  const visual = [...state.routes].reverse();
-  const focusedKey = state.routes[state.index]?.key;
-  const focusedVisual = Math.max(0, visual.findIndex((r) => r.key === focusedKey));
-  const onCenter = state.routes[state.index]?.name === CENTER_TAB;
+  // Laid out left to right by hand so the pill's position is the same on every phone language:
+  // routes reversed for RTL, and the offers page's button sits fixed in the middle slot — it opens
+  // /offers as its own screen, so it is a placeholder here, not a route.
+  const routes = state.routes;
+  const mid = Math.ceil(routes.length / 2);
+  const reading: (Route | null)[] = [...routes.slice(0, mid), null, ...routes.slice(mid)];
+  // Right-to-left languages read the bar from the right edge; English lays it out as-is.
+  const visual = dirNow() === "rtl" ? [...reading].reverse() : reading;
+  const focusedKey = routes[state.index]?.key;
+  const focusedVisual = Math.max(0, visual.findIndex((r) => r?.key === focusedKey));
   const slot = visual.length ? width / visual.length : 0;
 
   const pos = useSharedValue(focusedVisual);
-  const show = useSharedValue(onCenter ? 0 : 1);
   useEffect(() => {
-    show.value = withTiming(onCenter ? 0 : 1, { duration: 160 });
-    if (onCenter) return;
     pos.value = reduce ? focusedVisual : withSpring(focusedVisual, { dampingRatio: 0.82, duration: 480 });
-  }, [focusedVisual, onCenter, reduce, pos, show]);
-  const pill = useAnimatedStyle(() => ({ opacity: show.value, transform: [{ translateX: pos.value * slot + PILL_GAP }] }), [slot]);
+  }, [focusedVisual, reduce, pos]);
+  const pill = useAnimatedStyle(() => ({ transform: [{ translateX: pos.value * slot + PILL_GAP }] }), [slot]);
 
   return (
     <View pointerEvents="box-none" style={{ position: "absolute", left: 0, right: 0, bottom: 0, direction: "ltr" }}>
@@ -79,19 +86,20 @@ export function ShopTabBar({ state, descriptors, emitter, navigateToTab }: Botto
             ]}
           />
         ) : null}
-        {visual.map((route) => {
+        {visual.map((route, i) => {
+          if (route === null) {
+            const label = tr(TABS.find((t) => t.name === CENTER_TAB)?.titleKey ?? "tab.offers");
+            return <OffersButton key="offers" label={label} onPress={() => { tick(); router.push("/offers"); }} />;
+          }
           const tab = TABS.find((t) => t.name === route.name);
           const focused = route.key === focusedKey;
-          const label = descriptors[route.key]?.options.title ?? tab?.title ?? route.name;
+          const label = tab ? tr(tab.titleKey) : (descriptors[route.key]?.options.title ?? route.name);
           const onPress = () => {
             const event = emitter.emit({ type: "tabPress", target: route.key, canPreventDefault: true });
             if (focused || event.defaultPrevented) return;
             tick();
             navigateToTab(route.key);
           };
-          if (route.name === CENTER_TAB) {
-            return <OffersButton key={route.key} label={label} focused={focused} onPress={onPress} />;
-          }
           return (
             <Pressable
               key={route.key}
@@ -115,7 +123,7 @@ export function ShopTabBar({ state, descriptors, emitter, navigateToTab }: Botto
 }
 
 /** The raised offers button: a neon halo keeps breathing out of it and the flame sways. */
-function OffersButton({ label, focused, onPress }: { label: string; focused: boolean; onPress: () => void }) {
+function OffersButton({ label, onPress }: { label: string; onPress: () => void }) {
   const c = useThemeColors();
   const halo = useLoop(1700, false);
   const sway = useLoop(650);
@@ -123,9 +131,8 @@ function OffersButton({ label, focused, onPress }: { label: string; focused: boo
   const flameStyle = useAnimatedStyle(() => ({ transform: [{ rotate: `${-9 + 18 * sway.value}deg` }, { scale: 1 + 0.08 * sway.value }] }));
   return (
     <Pressable
-      accessibilityRole="tab"
-      accessibilityState={{ selected: focused }}
-      accessibilityLabel={`${label}، منتجات عليها خصم`}
+      accessibilityRole="link"
+      accessibilityLabel={`${label}، ${tr("tab.offersHint")}`}
       onPress={onPress}
       style={{ flex: 1, height: BAR + RAISE, alignItems: "center", justifyContent: "flex-end", paddingBottom: 5 }}
       className="active:opacity-80"
@@ -142,7 +149,7 @@ function OffersButton({ label, focused, onPress }: { label: string; focused: boo
             borderRadius: CENTER / 2,
             backgroundColor: c.primary,
             borderWidth: 4,
-            borderColor: focused ? neon.fill : c.card,
+            borderColor: c.card,
             alignItems: "center",
             justifyContent: "center",
           }}

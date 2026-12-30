@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Icon } from "@/components/shop/Icon";
 import { useAddToCart } from "@/components/shop/ProductCard";
+import { ScrollTopButton, type ScrollViewRef, useScrollTop } from "@/components/shop/ScrollTop";
 import { T } from "@/components/shop/T";
 import { EmptyNote, PrimaryButton } from "@/components/shop/ui";
 import { useToastClearance } from "@/components/ui/Toast";
@@ -12,8 +13,9 @@ import { ZoomTarget } from "@/components/ui/ZoomLink";
 import { tick } from "@/lib/haptics";
 import { readable } from "@/lib/layout";
 import { store } from "@/lib/shop/brand";
-import { categoryName, findProduct } from "@/lib/shop/data";
+import { useShopData } from "@/lib/shop/catalogue";
 import { discountPercent, formatPrice, whatsappAskUrl } from "@/lib/shop/format";
+import { useI18n } from "@/lib/shop/i18n";
 import { rtl } from "@/lib/shop/rtl";
 import { useShop } from "@/lib/shop/store";
 import { space, useThemeColors } from "@/lib/theme";
@@ -22,17 +24,20 @@ const BAR = 52 + space.item * 2;
 
 export default function ProductScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
+  const { findProduct, categoryName } = useShopData();
   const product = findProduct(id);
   const insets = useSafeAreaInsets();
   const c = useThemeColors();
   const { isFavorite, toggleFavorite, qtyOf } = useShop();
   const addToCart = useAddToCart();
+  const { t } = useI18n();
+  const st = useScrollTop<ScrollViewRef>();
   useToastClearance(BAR);
 
   if (!product) {
     return (
       <View className="flex-1 bg-background" style={[rtl, { paddingTop: insets.top + space.pause }]}>
-        <EmptyNote icon="magnifyingglass" title="المنتج غير موجود" detail="ربما أُزيل من المعرض." action="العودة للرئيسية" onAction={() => router.replace("/")} />
+        <EmptyNote icon="magnifyingglass" title={t("product.notFoundTitle")} detail={t("product.notFoundDetail")} action={t("product.backHome")} onAction={() => router.replace("/")} />
       </View>
     );
   }
@@ -43,7 +48,13 @@ export default function ProductScreen() {
 
   return (
     <View className="flex-1 bg-background" style={rtl}>
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: space.group }}>
+      <ScrollView
+        ref={st.ref}
+        onScroll={st.onScroll}
+        scrollEventThrottle={100}
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={{ paddingBottom: space.group }}
+      >
         <ZoomTarget style={{ paddingTop: insets.top }}>
           {/* Shot on white: the stage stays white in the dark too. */}
           <View className="bg-white dark:bg-white" style={{ aspectRatio: 1, maxHeight: 420, width: "100%" }}>
@@ -66,7 +77,7 @@ export default function ProductScreen() {
               {off > 0 ? (
                 <View className="rounded-full bg-neon px-item">
                   <T w="b" className="text-[13px] leading-[26px] text-neon-foreground">
-                    خصم {off}%
+                    {t("common.off", { n: off })}
                   </T>
                 </View>
               ) : null}
@@ -83,14 +94,14 @@ export default function ProductScreen() {
             <View className="flex-row items-center gap-stack">
               <Icon name="shield" size={20} color={c.primary} />
               <T w="m" className="flex-1">
-                ضمان رسمي · شاهده عن قرب في معرضنا في {store.city}
+                {t("product.warrantyLine", { city: t("brand.city") })}
               </T>
             </View>
           </View>
 
           <View className="gap-item">
             <T w="d" className="text-[20px] leading-[32px]">
-              المواصفات
+              {t("product.specs")}
             </T>
             <View className="rounded-card bg-card px-inset">
               {product.specs.map((spec, i) => (
@@ -118,18 +129,19 @@ export default function ProductScreen() {
           >
             <Icon name="message" size={20} color={c.foreground} />
             <T w="b" className="text-[16px] leading-[24px]">
-              اسأل عن هذا الجهاز عبر واتساب
+              {t("product.ask")}
             </T>
           </Pressable>
         </View>
       </ScrollView>
+      <ScrollTopButton show={st.show} onPress={st.top} bottom={insets.bottom + BAR + 16} />
 
       <View className="border-t-hairline border-border bg-card px-margin pt-item" style={{ paddingBottom: insets.bottom + space.item }}>
         <View className="flex-row gap-item" style={readable}>
           <Pressable
             accessibilityRole="button"
             accessibilityState={{ selected: favorite }}
-            accessibilityLabel={favorite ? "إزالة من المفضلة" : "أضف إلى المفضلة"}
+            accessibilityLabel={favorite ? t("common.favRemove") : t("common.favAdd")}
             onPress={() => {
               tick();
               toggleFavorite(product.id);
@@ -139,7 +151,7 @@ export default function ProductScreen() {
             <Icon name={favorite ? "heart.fill" : "heart"} size={24} color={favorite ? c.destructive : c.foreground} />
           </Pressable>
           <PrimaryButton
-            label={inCart ? `أضف واحدة أخرى · في السلة ${inCart}` : "أضف إلى السلة"}
+            label={inCart ? t("product.addMore", { n: inCart }) : t("common.addToCart")}
             icon="cart"
             onPress={() => addToCart(product)}
             className="flex-1"

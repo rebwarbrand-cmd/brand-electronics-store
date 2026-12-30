@@ -1,0 +1,193 @@
+import { useEffect, useMemo, useState } from "react";
+
+import { deleteRow, listCategories, listProducts, upsertRow } from "../api";
+import { ImageField } from "../components/ImageField";
+import { Modal } from "../components/Modal";
+import type { Category, Product, Spec } from "../types";
+import { fmtPrice } from "../types";
+import { Badge, Btn, ConfirmBtn, Empty, Field, Input, PageTitle, Select, Spinner, Textarea, Toast } from "../ui";
+
+const empty = (cats: Category[]): Product => ({
+  id: "",
+  name: "",
+  brand: "",
+  category: cats[0]?.id ?? "",
+  price: 0,
+  old_price: null,
+  image_url: null,
+  summary: "",
+  specs: [],
+  sort: 99,
+});
+
+export function Products() {
+  const [products, setProducts] = useState<Product[] | null>(null);
+  const [cats, setCats] = useState<Category[]>([]);
+  const [editing, setEditing] = useState<Product | null>(null);
+  const [q, setQ] = useState("");
+  const [toast, setToast] = useState<string | null>(null);
+  const [err, setErr] = useState("");
+
+  const load = () => {
+    listProducts().then(setProducts).catch((e) => setErr(e.message));
+    listCategories().then(setCats).catch(() => {});
+  };
+  useEffect(load, []);
+  useEffect(() => {
+    if (!toast) return;
+    const t = setTimeout(() => setToast(null), 2500);
+    return () => clearTimeout(t);
+  }, [toast]);
+
+  const shown = useMemo(() => {
+    const needle = q.trim();
+    return (products ?? []).filter((p) => !needle || p.name.includes(needle) || p.brand.toLowerCase().includes(needle.toLowerCase()));
+  }, [products, q]);
+
+  if (err) return <p className="p-6 text-danger">{err}</p>;
+  if (!products) return <Spinner />;
+
+  const save = async (p: Product) => {
+    try {
+      await upsertRow("products", { ...p, price: Number(p.price), old_price: p.old_price ? Number(p.old_price) : null, sort: Number(p.sort) });
+      setEditing(null);
+      setToast("حُفظ المنتج");
+      load();
+    } catch (e) {
+      setToast(e instanceof Error ? e.message : "فشل الحفظ");
+    }
+  };
+
+  return (
+    <>
+      <PageTitle
+        title="المنتجات"
+        hint={`${products.length} منتج — السعر بالدينار العراقي`}
+        action={
+          <div className="flex gap-2">
+            <Input placeholder="ابحث بالاسم أو الماركة…" value={q} onChange={(e) => setQ(e.target.value)} className="w-52" />
+            <Btn onClick={() => setEditing(empty(cats))}>＋ منتج جديد</Btn>
+          </div>
+        }
+      />
+      {!shown.length ? (
+        <Empty text="لا نتائج" />
+      ) : (
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+          {shown.map((p) => (
+            <div key={p.id} className="card flex gap-3 p-4">
+              <div className="grid h-20 w-20 shrink-0 place-items-center overflow-hidden rounded-xl bg-white">
+                {p.image_url ? <img src={p.image_url} alt="" className="h-full w-full object-contain" /> : <span className="text-2xl">📦</span>}
+              </div>
+              <div className="min-w-0 flex-1">
+                <p className="line-clamp-2 text-sm font-bold">{p.name}</p>
+                <p className="mt-0.5 text-xs text-dim">
+                  {p.brand} · {cats.find((c) => c.id === p.category)?.name ?? p.category}
+                </p>
+                <p className="mt-1 text-sm font-extrabold text-neon">
+                  {fmtPrice(p.price)}
+                  {p.old_price ? <span className="ms-2 text-xs font-normal text-dim line-through">{fmtPrice(p.old_price)}</span> : null}
+                </p>
+                <div className="mt-2 flex items-center gap-2">
+                  {p.old_price ? <Badge tone="neon">عرض −{Math.round(((p.old_price - p.price) / p.old_price) * 100)}%</Badge> : null}
+                  <button onClick={() => setEditing(p)} className="ms-auto rounded-lg bg-elev px-3 py-1.5 text-xs font-bold hover:bg-line">
+                    تعديل
+                  </button>
+                  <ConfirmBtn
+                    label="حذف"
+                    onConfirm={() =>
+                      deleteRow("products", p.id)
+                        .then(() => {
+                          setToast("حُذف");
+                          load();
+                        })
+                        .catch(() => setToast("فشل الحذف"))
+                    }
+                  />
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {editing ? <ProductForm p={editing} cats={cats} onCancel={() => setEditing(null)} onSave={save} /> : null}
+      <Toast msg={toast} />
+    </>
+  );
+}
+
+function ProductForm({ p, cats, onCancel, onSave }: { p: Product; cats: Category[]; onCancel: () => void; onSave: (p: Product) => void }) {
+  const [f, setF] = useState<Product>({ ...p, specs: p.specs.map((s) => ({ ...s })) });
+  const set = <K extends keyof Product>(k: K, v: Product[K]) => setF((x) => ({ ...x, [k]: v }));
+  const setSpec = (i: number, k: keyof Spec, v: string) => setF((x) => ({ ...x, specs: x.specs.map((s, j) => (j === i ? { ...s, [k]: v } : s)) }));
+
+  return (
+    <Modal title={p.id ? "تعديل منتج" : "منتج جديد"} onClose={onCancel} wide>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Field label="المعرّف (id) — إنجليزي بلا فراغات" hint={p.id ? "تغييره ينشئ منتجاً جديداً بدل التعديل" : "مثال: lg-tv-50"}>
+          <Input dir="ltr" className="text-left" value={f.id} onChange={(e) => set("id", e.target.value.trim())} />
+        </Field>
+        <Field label="الاسم">
+          <Input value={f.name} onChange={(e) => set("name", e.target.value)} />
+        </Field>
+        <Field label="الماركة">
+          <Input dir="ltr" className="text-left" value={f.brand} onChange={(e) => set("brand", e.target.value)} placeholder="SAMSUNG" />
+        </Field>
+        <Field label="القسم">
+          <Select value={f.category} onChange={(e) => set("category", e.target.value)}>
+            {cats.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.name}
+              </option>
+            ))}
+          </Select>
+        </Field>
+        <Field label="السعر (د.ع)">
+          <Input type="number" min={0} dir="ltr" className="text-left" value={f.price || ""} onChange={(e) => set("price", Number(e.target.value))} />
+        </Field>
+        <Field label="السعر قبل الخصم (اختياري — املأه ليظهر كعرض)">
+          <Input type="number" min={0} dir="ltr" className="text-left" value={f.old_price ?? ""} onChange={(e) => set("old_price", e.target.value ? Number(e.target.value) : null)} />
+        </Field>
+        <div className="sm:col-span-2">
+          <Field label="وصف قصير">
+            <Textarea value={f.summary} onChange={(e) => set("summary", e.target.value)} />
+          </Field>
+        </div>
+        <Field label="الترتيب (الأصغر أولاً)">
+          <Input type="number" dir="ltr" className="text-left" value={f.sort} onChange={(e) => set("sort", Number(e.target.value))} />
+        </Field>
+        <div className="sm:col-span-2">
+          <ImageField label="صورة المنتج" value={f.image_url ?? ""} onChange={(u) => set("image_url", u || null)} />
+        </div>
+        <div className="sm:col-span-2">
+          <div className="mb-1.5 flex items-center justify-between">
+            <span className="text-sm font-medium text-dim">المواصفات</span>
+            <button type="button" onClick={() => set("specs", [...f.specs, { label: "", value: "" }])} className="text-xs font-bold text-neon hover:underline">
+              ＋ أضف سطراً
+            </button>
+          </div>
+          <div className="space-y-2">
+            {f.specs.map((s, i) => (
+              <div key={i} className="flex gap-2">
+                <Input placeholder="العنوان (الحجم)" value={s.label} onChange={(e) => setSpec(i, "label", e.target.value)} />
+                <Input placeholder="القيمة (65 بوصة)" value={s.value} onChange={(e) => setSpec(i, "value", e.target.value)} />
+                <button type="button" onClick={() => set("specs", f.specs.filter((_, j) => j !== i))} className="shrink-0 rounded-lg bg-elev px-3 text-danger hover:bg-line">
+                  ✕
+                </button>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+      <div className="mt-6 flex justify-end gap-2">
+        <Btn kind="ghost" onClick={onCancel}>
+          إلغاء
+        </Btn>
+        <Btn disabled={!f.id || !f.name || !f.brand || !f.price} onClick={() => onSave({ ...f, specs: f.specs.filter((s) => s.label && s.value) })}>
+          حفظ
+        </Btn>
+      </div>
+    </Modal>
+  );
+}

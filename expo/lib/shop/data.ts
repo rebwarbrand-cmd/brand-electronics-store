@@ -195,7 +195,7 @@ export const banners: readonly Banner[] = [
     detail: "خصومات تصل إلى 40%",
     cta: "شاهد العروض",
     image: require("../../assets/banners/banner-kitchen.jpg"),
-    href: "/category/offers",
+    href: "/offers",
   },
   {
     id: "tv",
@@ -241,9 +241,9 @@ export function searchProducts(query: string): Product[] {
   );
 }
 
-export type Reel = { id: string; title: string; url: string; category: string; cover: ImageSourcePropType };
+export type Reel = { id: string; title: string; url: string; category: string; cover: ImageSourcePropType; videoUrl?: string };
 
-// The store's own Instagram reels, as listed on brandelectronic.store.
+// Store post links and covers for offline startup or when Instagram cannot provide a video URL.
 export const reels: readonly Reel[] = [
   {
     id: "tvs",

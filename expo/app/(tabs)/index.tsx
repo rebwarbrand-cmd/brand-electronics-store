@@ -10,13 +10,16 @@ import { AdCard } from "@/components/shop/ads";
 import { BANNER_HEIGHT, BannerCarousel } from "@/components/shop/BannerCarousel";
 import { Icon } from "@/components/shop/Icon";
 import { ProductCard } from "@/components/shop/ProductCard";
+import { ScrollTopButton, useScrollTop } from "@/components/shop/ScrollTop";
 import { T } from "@/components/shop/T";
 import { useTabBarClearance } from "@/components/shop/TabBar";
 import { HList, SectionHeader } from "@/components/shop/ui";
 import { useColumns } from "@/lib/layout";
-import { buildFeed, type FeedRow } from "@/lib/shop/ads";
-import { scrim, store } from "@/lib/shop/brand";
-import { banners, brands, categories, offers, type Category } from "@/lib/shop/data";
+import { buildFeed, type Ad, type FeedRow } from "@/lib/shop/ads";
+import { scrim } from "@/lib/shop/brand";
+import { useShopData } from "@/lib/shop/catalogue";
+import type { Category } from "@/lib/shop/data";
+import { useI18n } from "@/lib/shop/i18n";
 import { rtl } from "@/lib/shop/rtl";
 import { useShop } from "@/lib/shop/store";
 import { space, useThemeColors } from "@/lib/theme";
@@ -26,14 +29,26 @@ export default function HomeScreen() {
   const clearance = useTabBarClearance();
   const focused = useIsFocused();
   const { columns, width } = useColumns(150);
+  const { products, ads } = useShopData();
+  // The showroom card and a reels strip ride the feed as adverts, whatever the backend's campaigns are;
+  // the reels strip appears early and again mid-rotation so it stays present through the endless feed.
+  const adverts = useMemo(() => {
+    const strip = { kind: "reels", id: "reels-strip" } as Ad;
+    const middle = Math.max(1, Math.floor(ads.length / 2));
+    return [{ kind: "showroom", id: "showroom" } as Ad, strip, ...ads.slice(0, middle), { ...strip, id: "reels-strip-b" }, ...ads.slice(middle)];
+  }, [ads]);
   // The feed grows by another round each time its end comes near, so it never runs out.
   const [cycles, setCycles] = useState(2);
-  const rows = useMemo(() => buildFeed(cycles, columns), [cycles, columns]);
+  const rows = useMemo(() => buildFeed(cycles, columns, products, adverts), [cycles, columns, products, adverts]);
+  const st = useScrollTop<FlatList<FeedRow>>();
 
   return (
     <View className="flex-1 bg-background" style={rtl}>
       {focused ? <StatusBar style="light" /> : null}
       <FlatList<FeedRow>
+        ref={st.ref}
+        onScroll={st.onScroll}
+        scrollEventThrottle={100}
         data={rows}
         keyExtractor={(row) => row.key}
         showsVerticalScrollIndicator={false}
@@ -56,6 +71,7 @@ export default function HomeScreen() {
           )
         }
       />
+      <ScrollTopButton show={st.show} onPress={st.top} bottom={clearance + 14} />
     </View>
   );
 }
@@ -66,7 +82,9 @@ function Gap() {
 
 function HomeHeader({ top }: { top: number }) {
   const c = useThemeColors();
+  const { t } = useI18n();
   const { count } = useShop();
+  const { banners, brands, categories, offers } = useShopData();
   const deals = offers();
 
   return (
@@ -78,18 +96,18 @@ function HomeHeader({ top }: { top: number }) {
         <View className="flex-row items-center gap-item px-margin" style={{ paddingTop: top + space.stack }}>
           <Image
             source={require("../../assets/brand/logo.jpg")}
-            accessibilityLabel="شعار براند إلكترونيك"
+            accessibilityLabel={t("brand.logoAlt")}
             style={{ width: 48, height: 48, borderRadius: 14 }}
           />
           <View className="flex-1">
             <T w="d" className="text-[20px] leading-[30px] text-white dark:text-white">
-              {store.name}
+              {t("brand.name")}
             </T>
-            <T className="text-[13px] leading-[20px] text-white/80 dark:text-white/80">أجهزة بيتك الكهربائية · {store.city}</T>
+            <T className="text-[13px] leading-[20px] text-white/80 dark:text-white/80">{t("home.tagline", { city: t("brand.city") })}</T>
           </View>
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={count ? `السلة، عدد القطع ${count}` : "السلة"}
+            accessibilityLabel={count ? t("common.cartCount", { n: count }) : t("common.cart")}
             onPress={() => router.push("/cart")}
             className="h-[44px] w-[44px] items-center justify-center rounded-control bg-white/15 active:opacity-60 dark:bg-white/15"
           >
@@ -106,12 +124,12 @@ function HomeHeader({ top }: { top: number }) {
 
         <Pressable
           accessibilityRole="search"
-          accessibilityLabel="ابحث عن منتج أو ماركة"
+          accessibilityLabel={t("common.searchPh")}
           onPress={() => router.push("/search")}
           className="mx-margin mt-item min-h-[48px] flex-row items-center gap-stack rounded-control bg-card px-inset active:opacity-80"
         >
           <Icon name="magnifyingglass" size={20} color={c.mutedForeground} />
-          <T className="flex-1 text-muted-foreground">ابحث عن منتج أو ماركة</T>
+          <T className="flex-1 text-muted-foreground">{t("common.searchPh")}</T>
         </Pressable>
 
         <View className="mt-inset">
@@ -120,17 +138,17 @@ function HomeHeader({ top }: { top: number }) {
       </View>
 
       <View className="gap-stack">
-        <SectionHeader title="الأقسام" action="كل الأقسام" href="/categories" />
+        <SectionHeader title={t("home.categories")} action={t("common.allCategories")} href="/categories" />
         <HList data={categories} keyExtractor={(cat) => cat.id} renderItem={(cat) => <CategoryTile category={cat} />} />
       </View>
 
       <View className="gap-stack">
-        <SectionHeader title="عروض اليوم" action="كل العروض" href="/offers" />
+        <SectionHeader title={t("home.todaysOffers")} action={t("home.allOffers")} href="/offers" />
         <HList data={deals} keyExtractor={(p) => p.id} renderItem={(p) => <ProductCard product={p} width={172} />} />
       </View>
 
       <View className="gap-stack">
-        <SectionHeader title="ماركات في متجرنا" />
+        <SectionHeader title={t("home.brands")} />
         <HList
           data={brands}
           gap={space.stack}
@@ -138,7 +156,7 @@ function HomeHeader({ top }: { top: number }) {
           renderItem={(brand) => (
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel={`منتجات ${brand}`}
+              accessibilityLabel={t("home.brandProducts", { name: brand })}
               onPress={() => router.push({ pathname: "/search", params: { q: brand } })}
               className="min-h-[48px] min-w-[88px] items-center justify-center rounded-control bg-card px-inset active:opacity-60"
             >
@@ -150,16 +168,18 @@ function HomeHeader({ top }: { top: number }) {
         />
       </View>
 
-      <SectionHeader title="اكتشف المزيد" />
+      <SectionHeader title={t("home.discover")} />
     </View>
   );
 }
 
 function CategoryTile({ category }: { category: Category }) {
+  const { categoryName } = useShopData();
+  const name = categoryName(category.id);
   return (
     <Pressable
       accessibilityRole="link"
-      accessibilityLabel={category.name}
+      accessibilityLabel={name}
       onPress={() => router.push({ pathname: "/category/[id]", params: { id: category.id } })}
       className="overflow-hidden rounded-card bg-secondary active:opacity-80"
       style={{ width: 128, height: 160 }}
@@ -168,7 +188,7 @@ function CategoryTile({ category }: { category: Category }) {
       <LinearGradient colors={[scrim.clear, scrim.deep]} start={{ x: 0, y: 0.35 }} end={{ x: 0, y: 1 }} style={{ position: "absolute", top: 0, bottom: 0, left: 0, right: 0 }} />
       <View className="flex-1 justify-end p-item">
         <T w="b" className="text-[14px] leading-[20px] text-white dark:text-white">
-          {category.name}
+          {name}
         </T>
       </View>
     </Pressable>

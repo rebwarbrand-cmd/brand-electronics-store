@@ -1,5 +1,10 @@
-import type { ReactElement } from "react";
-import { FlatList, View } from "react-native";
+import type { ReactElement, Ref } from "react";
+import {
+  FlatList,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
+  View,
+} from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import type { Product } from "@/lib/shop/data";
@@ -16,6 +21,8 @@ export function ProductGrid({
   bottom = 0,
   top = 0,
   inTabs = false,
+  listRef,
+  onScroll,
 }: {
   products: readonly Product[];
   header?: ReactElement;
@@ -25,12 +32,18 @@ export function ProductGrid({
   top?: number;
   /** A tab's root: `bottom` is the tab bar's clearance, which already holds the safe area. */
   inTabs?: boolean;
+  /** The screen's scroll-top button watches and rewinds the list through these. */
+  listRef?: Ref<FlatList<Product>>;
+  onScroll?: (e: NativeSyntheticEvent<NativeScrollEvent>) => void;
 }) {
   const insets = useSafeAreaInsets();
   const { columns, width } = useColumns(150);
   const safeBottom = inTabs ? 0 : insets.bottom;
   return (
     <FlatList
+      ref={listRef}
+      onScroll={onScroll}
+      scrollEventThrottle={100}
       key={columns}
       data={products}
       numColumns={columns}

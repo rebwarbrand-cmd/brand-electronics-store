@@ -2,14 +2,15 @@ import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { router, type Href } from "expo-router";
 import { useEffect, useState } from "react";
-import { Pressable, useWindowDimensions, View } from "react-native";
+import { Linking, Pressable, useWindowDimensions, View } from "react-native";
 import { GestureDetector, usePanGesture } from "react-native-gesture-handler";
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from "react-native-reanimated";
 
 import { READABLE_WIDTH } from "@/lib/layout";
 import { useReduceMotion } from "@/lib/motion";
-import { scrim } from "@/lib/shop/brand";
+import { scrim, store } from "@/lib/shop/brand";
 import type { Banner } from "@/lib/shop/data";
+import { tr } from "@/lib/shop/i18n";
 import { rtl } from "@/lib/shop/rtl";
 import { space } from "@/lib/theme";
 
@@ -63,7 +64,9 @@ export function BannerCarousel({ banners }: { banners: readonly Banner[] }) {
   const track = useAnimatedStyle(() => ({ transform: [{ translateX: base.value + drag.value }] }));
 
   return (
-    <View style={{ height: BANNER_HEIGHT, direction: "ltr" }}>
+    // Off-screen slides sit outside this box; without clipping they widen the page's scroll overflow on web,
+    // and any scroll-into-view then drags the whole screen sideways.
+    <View style={{ height: BANNER_HEIGHT, direction: "ltr", overflow: "hidden" }}>
       <GestureDetector gesture={pan}>
         <Animated.View style={[{ height: BANNER_HEIGHT }, track]}>
           {banners.map((banner, k) => (
@@ -82,14 +85,23 @@ export function BannerCarousel({ banners }: { banners: readonly Banner[] }) {
   );
 }
 
+/** A bundled banner's copy translates by its id; a server-only banner keeps its stored text. */
+function bnr(banner: Banner, field: "title" | "detail" | "cta"): string {
+  const key = `bnr.${banner.id}.${field}`;
+  const s = tr(key);
+  return s === key ? banner[field] : s;
+}
+
 function BannerCard({ banner, hidden }: { banner: Banner; hidden: boolean }) {
+  const title = bnr(banner, "title");
+  const detail = bnr(banner, "detail");
   return (
     <Pressable
       accessibilityRole="link"
-      accessibilityLabel={`${banner.title}، ${banner.detail}`}
+      accessibilityLabel={`${title}، ${detail}`}
       accessibilityElementsHidden={hidden}
       importantForAccessibility={hidden ? "no-hide-descendants" : "auto"}
-      onPress={() => router.push(banner.href as Href)}
+      onPress={() => banner.href === "/store" ? Linking.openURL(store.maps).catch(() => {}) : router.push(banner.href as Href)}
       className="flex-1 overflow-hidden rounded-card bg-primary active:opacity-90"
     >
       <Image source={banner.image} contentFit="cover" contentPosition="left" transition={200} style={fill} />
@@ -97,12 +109,12 @@ function BannerCard({ banner, hidden }: { banner: Banner; hidden: boolean }) {
       {/* The photographs keep their right half empty for these words. */}
       <View className="flex-1 justify-center gap-stack p-inset" style={{ width: "62%" }}>
         <T w="d" className="text-[20px] leading-[32px] text-white dark:text-white">
-          {banner.title}
+          {title}
         </T>
-        <T className="text-[14px] leading-[22px] text-white/85 dark:text-white/85">{banner.detail}</T>
+        <T className="text-[14px] leading-[22px] text-white/85 dark:text-white/85">{detail}</T>
         <View className="mt-inline self-start rounded-full bg-neon px-item">
           <T w="b" className="text-[13px] leading-[28px] text-neon-foreground">
-            {banner.cta}
+            {bnr(banner, "cta")}
           </T>
         </View>
       </View>

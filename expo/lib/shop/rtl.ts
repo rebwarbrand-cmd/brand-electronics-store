@@ -9,7 +9,12 @@ if (Platform.OS !== "web") {
 }
 
 /** Put on every screen root so layout flows right to left on the very first launch too. */
-export const rtl: ViewStyle = { direction: "rtl" };
+export const rtl = { direction: "rtl" } as ViewStyle & { direction: "rtl" | "ltr" };
+
+/** English runs left to right; i18n flips this for the app's lifetime. */
+export function setAppRtl(on: boolean) {
+  rtl.direction = on ? "rtl" : "ltr";
+}
 
 /** First launch on a phone not yet switched to RTL: horizontal lists scroll from the left edge there. */
 export const firstLaunchLtr = Platform.OS !== "web" && !I18nManager.isRTL;

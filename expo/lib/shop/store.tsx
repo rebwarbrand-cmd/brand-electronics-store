@@ -1,11 +1,12 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 
-import { findProduct, type Product } from "./data";
+import { useCatalogue } from "./catalogue";
+import type { Product } from "./data";
 import { cartCount, cartTotal } from "./format";
 
 type Cart = Record<string, number>;
-type Saved = { cart: Cart; favorites: string[] };
+type Saved = { cart: Cart; favorites: string[]; reelLikes: string[] };
 export type CartLine = { product: Product; qty: number };
 
 type Shop = {
@@ -20,14 +21,19 @@ type Shop = {
   clear: () => void;
   isFavorite: (id: string) => boolean;
   toggleFavorite: (id: string) => void;
+  reelLikes: string[];
+  isReelLiked: (id: string) => boolean;
+  toggleReelLike: (id: string) => void;
 };
 
 const KEY = "brand-electronic/shop/v1";
 const ShopContext = createContext<Shop | null>(null);
 
 export function ShopProvider({ children }: { children: ReactNode }) {
+  const { products } = useCatalogue();
   const [cart, setCart] = useState<Cart>({});
   const [favorites, setFavorites] = useState<string[]>([]);
+  const [reelLikes, setReelLikes] = useState<string[]>([]);
   const loaded = useRef(false);
 
   useEffect(() => {
@@ -37,6 +43,7 @@ export function ShopProvider({ children }: { children: ReactNode }) {
         const saved = JSON.parse(raw) as Partial<Saved>;
         if (saved.cart) setCart(saved.cart);
         if (saved.favorites) setFavorites(saved.favorites);
+        if (saved.reelLikes) setReelLikes(saved.reelLikes);
       })
       .catch(() => {})
       .finally(() => {
@@ -46,8 +53,8 @@ export function ShopProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!loaded.current) return;
-    AsyncStorage.setItem(KEY, JSON.stringify({ cart, favorites } satisfies Saved)).catch(() => {});
-  }, [cart, favorites]);
+    AsyncStorage.setItem(KEY, JSON.stringify({ cart, favorites, reelLikes } satisfies Saved)).catch(() => {});
+  }, [cart, favorites, reelLikes]);
 
   const setQty = useCallback((id: string, qty: number) => {
     setCart((prev) => {
@@ -64,11 +71,15 @@ export function ShopProvider({ children }: { children: ReactNode }) {
     (id: string) => setFavorites((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [id, ...prev])),
     [],
   );
+  const toggleReelLike = useCallback(
+    (id: string) => setReelLikes((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [id, ...prev])),
+    [],
+  );
 
   const value = useMemo<Shop>(() => {
     const lines: CartLine[] = [];
     for (const [id, qty] of Object.entries(cart)) {
-      const product = findProduct(id);
+      const product = products.find((p) => p.id === id);
       if (product) lines.push({ product, qty });
     }
     const priced = lines.map((l) => ({ price: l.product.price, qty: l.qty }));
@@ -84,8 +95,11 @@ export function ShopProvider({ children }: { children: ReactNode }) {
       clear,
       isFavorite: (id) => favorites.includes(id),
       toggleFavorite,
+      reelLikes,
+      isReelLiked: (id) => reelLikes.includes(id),
+      toggleReelLike,
     };
-  }, [cart, favorites, add, setQty, remove, clear, toggleFavorite]);
+  }, [cart, favorites, reelLikes, products, add, setQty, remove, clear, toggleFavorite, toggleReelLike]);
 
   return <ShopContext.Provider value={value}>{children}</ShopContext.Provider>;
 }

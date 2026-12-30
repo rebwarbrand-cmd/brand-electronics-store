@@ -1,13 +1,17 @@
 import { useLocalSearchParams } from "expo-router";
 import { useState } from "react";
-import { KeyboardAvoidingView, Linking, Platform, Pressable, TextInput, View } from "react-native";
+import { FlatList, KeyboardAvoidingView, Linking, Platform, Pressable, TextInput, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Icon } from "@/components/shop/Icon";
 import { ProductGrid } from "@/components/shop/ProductGrid";
+import { ScrollTopButton, useScrollTop } from "@/components/shop/ScrollTop";
 import { T } from "@/components/shop/T";
 import { EmptyNote } from "@/components/shop/ui";
 import { store } from "@/lib/shop/brand";
-import { searchProducts } from "@/lib/shop/data";
+import { useShopData } from "@/lib/shop/catalogue";
+import type { Product } from "@/lib/shop/data";
+import { dirNow, useI18n } from "@/lib/shop/i18n";
 import { rtl } from "@/lib/shop/rtl";
 import { useThemeColors } from "@/lib/theme";
 
@@ -15,12 +19,18 @@ export default function SearchScreen() {
   const params = useLocalSearchParams<{ q?: string }>();
   const [query, setQuery] = useState(params.q ?? "");
   const c = useThemeColors();
+  const insets = useSafeAreaInsets();
+  const { t } = useI18n();
+  const { searchProducts } = useShopData();
+  const st = useScrollTop<FlatList<Product>>();
   const results = searchProducts(query);
 
   return (
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : "height"}>
       <View className="flex-1 bg-background" style={rtl}>
         <ProductGrid
+          listRef={st.ref}
+          onScroll={st.onScroll}
           products={results}
           header={
             <View className="gap-item px-margin pb-inset pt-inset">
@@ -30,18 +40,18 @@ export default function SearchScreen() {
                   value={query}
                   onChangeText={setQuery}
                   autoFocus={!params.q}
-                  placeholder="ابحث عن منتج أو ماركة"
+                  placeholder={t("common.searchPh")}
                   placeholderTextColor={c.mutedForeground}
                   returnKeyType="search"
                   autoCorrect={false}
-                  accessibilityLabel="ابحث عن منتج أو ماركة"
+                  accessibilityLabel={t("common.searchPh")}
                   className="min-h-[48px] flex-1 font-body text-[16px] text-foreground"
-                  style={{ textAlign: "right", writingDirection: "rtl" }}
+                  style={{ textAlign: dirNow() === "rtl" ? "right" : "left", writingDirection: dirNow() }}
                 />
                 {query ? (
                   <Pressable
                     accessibilityRole="button"
-                    accessibilityLabel="مسح البحث"
+                    accessibilityLabel={t("search.clear")}
                     onPress={() => setQuery("")}
                     className="h-[44px] w-[44px] items-center justify-center active:opacity-50"
                   >
@@ -50,22 +60,23 @@ export default function SearchScreen() {
                 ) : null}
               </View>
               <T className="text-[13px] leading-[20px] text-muted-foreground">
-                {query.trim() ? `النتائج عن «${query.trim()}»: ${results.length}` : "كل المنتجات"}
+                {query.trim() ? t("search.results", { q: query.trim(), n: results.length }) : t("search.all")}
               </T>
             </View>
           }
           empty={
             <EmptyNote
               icon="magnifyingglass"
-              title="لم نجد ما تبحث عنه"
-              detail="جرّب اسم ماركة أو قسم، أو اسألنا مباشرة فقد يكون متوفراً في المعرض."
-              action="اسألنا عبر واتساب"
+              title={t("search.emptyTitle")}
+              detail={t("search.emptyDetail")}
+              action={t("search.ask")}
               onAction={() => {
                 Linking.openURL(`https://wa.me/${store.whatsapp}`).catch(() => {});
               }}
             />
           }
         />
+        <ScrollTopButton show={st.show} onPress={st.top} bottom={insets.bottom + 20} />
       </View>
     </KeyboardAvoidingView>
   );

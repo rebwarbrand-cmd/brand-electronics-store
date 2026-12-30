@@ -2,22 +2,32 @@ import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
 import { useEffect, useState } from "react";
-import { Pressable, View } from "react-native";
+import { Linking, Pressable, View } from "react-native";
 import Animated, { Easing, cancelAnimation, useAnimatedStyle, useSharedValue, withRepeat, withSpring, withTiming } from "react-native-reanimated";
 
 import { useReduceMotion } from "@/lib/motion";
 import type { Ad } from "@/lib/shop/ads";
+import { useShopData } from "@/lib/shop/catalogue";
 import { scrim, store } from "@/lib/shop/brand";
-import { findProduct } from "@/lib/shop/data";
 import { discountPercent, formatPrice } from "@/lib/shop/format";
+import { tr, useI18n } from "@/lib/shop/i18n";
 import { useThemeColors } from "@/lib/theme";
 
 import { Icon } from "./Icon";
 import { useLoop } from "./motion";
+import { ReelsAd } from "./ReelsAd";
+import { ShowroomCard } from "./ShowroomCard";
 import { T } from "./T";
 
 const fill = { position: "absolute", top: 0, bottom: 0, left: 0, right: 0 } as const;
 const openProduct = (id: string) => router.push({ pathname: "/product/[id]", params: { id } });
+
+/** A bundled campaign's tagline translates by its ad id; a server-only line keeps its stored text. */
+function adLine(id: string, fallbackLine: string): string {
+  const key = `adLine.${id}`;
+  const s = tr(key);
+  return s === key ? fallbackLine : s;
+}
 
 /** One advert in the home feed. */
 export function AdCard({ ad }: { ad: Ad }) {
@@ -25,13 +35,17 @@ export function AdCard({ ad }: { ad: Ad }) {
     case "flash":
       return <FlashAd productId={ad.productId} />;
     case "spot":
-      return <SpotAd productId={ad.productId} line={ad.line} />;
+      return <SpotAd productId={ad.productId} line={adLine(ad.id, ad.line)} />;
     case "brand":
-      return <BrandAd brand={ad.brand} line={ad.line} image={ad.image} />;
+      return <BrandAd brand={ad.brand} line={adLine(ad.id, ad.line)} image={ad.image} />;
     case "ticker":
       return <TickerAd words={ad.words} />;
     case "visit":
       return <VisitAd image={ad.image} />;
+    case "showroom":
+      return <ShowroomCard />;
+    case "reels":
+      return <ReelsAd />;
   }
 }
 
@@ -39,7 +53,7 @@ function AdTag({ light }: { light?: boolean }) {
   return (
     <View className={light ? "self-start rounded-full bg-black/10 px-stack dark:bg-black/10" : "self-start rounded-full bg-white/20 px-stack dark:bg-white/20"}>
       <T w="m" className={light ? "text-[11px] leading-[18px] text-neon-foreground" : "text-[11px] leading-[18px] text-white dark:text-white"}>
-        إعلان
+        {tr("common.ad")}
       </T>
     </View>
   );
@@ -47,6 +61,8 @@ function AdTag({ light }: { light?: boolean }) {
 
 /** Flashes through its frames like an animated advert: the discount, the product, the call to act. */
 function FlashAd({ productId }: { productId: string }) {
+  const { t } = useI18n();
+  const { findProduct } = useShopData();
   const product = findProduct(productId);
   const reduce = useReduceMotion();
   const [frame, setFrame] = useState(0);
@@ -65,12 +81,12 @@ function FlashAd({ productId }: { productId: string }) {
   if (!product) return null;
 
   const off = discountPercent(product.price, product.oldPrice);
-  const frames = [off > 0 ? `خصم ${off}%` : "عرض خاص", formatPrice(product.price), "اطلب الآن"];
+  const frames = [off > 0 ? t("common.off", { n: off }) : t("common.specialOffer"), formatPrice(product.price), t("common.orderNow")];
   const bright = frame % 2 === 0;
   return (
     <Pressable
       accessibilityRole="link"
-      accessibilityLabel={`إعلان: ${product.name}، ${frames[0]}، ${formatPrice(product.price)}`}
+      accessibilityLabel={t("common.adAria", { name: product.name, detail: `${frames[0]}، ${formatPrice(product.price)}` })}
       onPress={() => openProduct(product.id)}
       className={bright ? "min-h-[132px] flex-row items-center gap-item rounded-card bg-neon p-item active:opacity-90" : "min-h-[132px] flex-row items-center gap-item rounded-card bg-primary p-item active:opacity-90"}
     >
@@ -94,6 +110,8 @@ function FlashAd({ productId }: { productId: string }) {
 
 /** A product that floats in place while its discount tag breathes. */
 function SpotAd({ productId, line }: { productId: string; line: string }) {
+  const { t } = useI18n();
+  const { findProduct } = useShopData();
   const product = findProduct(productId);
   const float = useLoop(1800);
   const beat = useLoop(700);
@@ -104,14 +122,14 @@ function SpotAd({ productId, line }: { productId: string; line: string }) {
   return (
     <Pressable
       accessibilityRole="link"
-      accessibilityLabel={`إعلان: ${line}، ${product.name}، ${formatPrice(product.price)}`}
+      accessibilityLabel={t("common.adAria", { name: product.name, detail: `${line}، ${formatPrice(product.price)}` })}
       onPress={() => openProduct(product.id)}
       className="min-h-[168px] flex-row items-center gap-item overflow-hidden rounded-card bg-secondary p-inset active:opacity-90"
     >
       <View className="flex-1 gap-inline">
         <View className="self-start rounded-full bg-card px-stack">
           <T w="m" className="text-[11px] leading-[18px] text-muted-foreground">
-            إعلان
+            {t("common.ad")}
           </T>
         </View>
         <T w="d" className="text-[20px] leading-[32px]">
@@ -153,10 +171,11 @@ function SpotAd({ productId, line }: { productId: string; line: string }) {
 
 /** A still advert for one of the brands the store carries. */
 function BrandAd({ brand, line, image }: { brand: string; line: string; image: Ad extends infer A ? (A extends { kind: "brand"; image: infer I } ? I : never) : never }) {
+  const { t } = useI18n();
   return (
     <Pressable
       accessibilityRole="link"
-      accessibilityLabel={`إعلان ${brand}: ${line}`}
+      accessibilityLabel={t("common.adAria", { name: brand, detail: line })}
       onPress={() => router.push({ pathname: "/search", params: { q: brand } })}
       className="overflow-hidden rounded-card bg-primary active:opacity-90"
       style={{ height: 176 }}
@@ -172,7 +191,7 @@ function BrandAd({ brand, line, image }: { brand: string; line: string; image: A
           <T className="text-[15px] leading-[24px] text-white/90 dark:text-white/90">{line}</T>
           <View className="mt-inline self-start rounded-full bg-neon px-item">
             <T w="b" className="text-[13px] leading-[28px] text-neon-foreground">
-              تسوّق {brand}
+              {t("common.shop", { name: brand })}
             </T>
           </View>
         </View>
@@ -183,6 +202,7 @@ function BrandAd({ brand, line, image }: { brand: string; line: string; image: A
 
 /** A strip of brand names that keeps rolling past. */
 function TickerAd({ words }: { words: readonly string[] }) {
+  const { t } = useI18n();
   const reduce = useReduceMotion();
   const [run, setRun] = useState(0);
   const x = useSharedValue(0);
@@ -214,7 +234,7 @@ function TickerAd({ words }: { words: readonly string[] }) {
     </View>
   );
   return (
-    <View accessibilityLabel={`ماركات في متجرنا: ${words.join("، ")}`} className="overflow-hidden rounded-card bg-primary" style={{ height: 60, justifyContent: "center", direction: "ltr" }}>
+    <View accessibilityLabel={t("ads.brands", { words: words.join("، ") })} className="overflow-hidden rounded-card bg-primary" style={{ height: 60, justifyContent: "center", direction: "ltr" }}>
       <Animated.View style={[{ flexDirection: "row", alignSelf: "flex-start" }, style]}>
         {strip(false)}
         {strip(true)}
@@ -227,18 +247,19 @@ function TickerAd({ words }: { words: readonly string[] }) {
 /** A still advert for the showroom itself. */
 function VisitAd({ image }: { image: Ad extends infer A ? (A extends { kind: "visit"; image: infer I } ? I : never) : never }) {
   const c = useThemeColors();
+  const { t } = useI18n();
   return (
-    <Pressable accessibilityRole="link" accessibilityLabel="زورونا في المعرض" onPress={() => router.push("/store")} className="overflow-hidden rounded-card bg-primary active:opacity-90" style={{ height: 176 }}>
+    <Pressable accessibilityRole="link" accessibilityLabel={t("ads.visitAria")} onPress={() => Linking.openURL(store.maps).catch(() => {})} className="overflow-hidden rounded-card bg-primary active:opacity-90" style={{ height: 176 }}>
       <Image source={image} contentFit="cover" transition={200} style={fill} />
       <LinearGradient colors={[scrim.clear, scrim.deep]} start={{ x: 0, y: 0.2 }} end={{ x: 0, y: 1 }} style={fill} />
       <View className="flex-1 justify-end gap-inline p-inset">
         <T w="d" className="text-[22px] leading-[34px] text-white dark:text-white">
-          زورونا في {store.city}
+          {t("ads.visit", { city: t("brand.city") })}
         </T>
         <View className="flex-row items-center gap-stack">
           <Icon name="mappin" size={18} color={c.primaryForeground} />
           <T numberOfLines={1} className="flex-1 text-[14px] leading-[22px] text-white/90 dark:text-white/90">
-            حي نوروز، الشارع الرئيسي المزدوج
+            {t("brand.addressShort")}
           </T>
         </View>
       </View>

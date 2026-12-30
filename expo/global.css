@@ -45,3 +45,14 @@
 [role="tablist"] [role="tab"] > div[dir] {
   flex-shrink: 0;
 }
+
+#reel-pager > div > div {
+  scroll-snap-stop: always;
+}
+
+/* Web: dragging a card image produced the browser's ghost-drag instead of
+   scrolling the row. Drag-to-scroll is installed by lib/webDragScroll.web.ts. */
+img {
+  -webkit-user-drag: none;
+  user-select: none;
+}

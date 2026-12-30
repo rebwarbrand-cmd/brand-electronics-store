@@ -7,6 +7,7 @@ import { ZoomLink } from "@/components/ui/ZoomLink";
 import { tick } from "@/lib/haptics";
 import type { Product } from "@/lib/shop/data";
 import { discountPercent, formatPrice } from "@/lib/shop/format";
+import { useI18n } from "@/lib/shop/i18n";
 import { useShop } from "@/lib/shop/store";
 import { innerRadius, radius, space, useThemeColors } from "@/lib/theme";
 
@@ -17,16 +18,18 @@ import { useDepth } from "./ui";
 export function useAddToCart() {
   const { add } = useShop();
   const toast = useToast();
+  const { t } = useI18n();
   return (product: Product) => {
     add(product.id);
     tick();
-    toast.show({ message: "أُضيف إلى السلة", symbol: "cart.fill", action: { label: "عرض السلة", onPress: () => router.push("/cart") } });
+    toast.show({ message: t("common.addedToast"), symbol: "cart.fill", action: { label: t("common.viewCart"), onPress: () => router.push("/cart") } });
   };
 }
 
 export function ProductCard({ product, width }: { product: Product; width: number }) {
   const c = useThemeColors();
   const depth = useDepth();
+  const { t } = useI18n();
   const { isFavorite, toggleFavorite } = useShop();
   const addToCart = useAddToCart();
   const off = discountPercent(product.price, product.oldPrice);
@@ -45,7 +48,7 @@ export function ProductCard({ product, width }: { product: Product; width: numbe
           {off > 0 ? (
             <View className="absolute rounded-full bg-neon px-stack" style={{ bottom: space.stack, start: space.stack }}>
               <T w="b" className="text-[13px] leading-[22px] text-neon-foreground">
-                خصم {off}%
+                {t("common.off", { n: off })}
               </T>
             </View>
           ) : null}
@@ -73,7 +76,7 @@ export function ProductCard({ product, width }: { product: Product; width: numbe
         </View>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={`أضف ${product.name} إلى السلة`}
+          accessibilityLabel={t("common.addAria", { name: product.name })}
           onPress={() => addToCart(product)}
           className="h-[44px] w-[44px] items-center justify-center rounded-full bg-primary active:opacity-70"
         >
@@ -84,7 +87,7 @@ export function ProductCard({ product, width }: { product: Product; width: numbe
       <Pressable
         accessibilityRole="button"
         accessibilityState={{ selected: favorite }}
-        accessibilityLabel={favorite ? "إزالة من المفضلة" : "أضف إلى المفضلة"}
+        accessibilityLabel={favorite ? t("common.favRemove") : t("common.favAdd")}
         onPress={() => {
           tick();
           toggleFavorite(product.id);

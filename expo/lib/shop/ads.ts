@@ -10,7 +10,11 @@ export type Ad =
   | { kind: "spot"; id: string; productId: string; line: string }
   | { kind: "brand"; id: string; brand: string; line: string; image: Source }
   | { kind: "ticker"; id: string; words: readonly string[] }
-  | { kind: "visit"; id: string; image: Source };
+  | { kind: "visit"; id: string; image: Source }
+  // The showroom itself as a feed advert — injected by the home screen, not a campaign row.
+  | { kind: "showroom"; id: string }
+  // A strip of reel covers advertising the reels tab — injected by the home screen too.
+  | { kind: "reels"; id: string };
 
 export const ads: readonly Ad[] = [
   { kind: "flash", id: "flash-dishwasher", productId: "hitachi-dishwasher-14" },

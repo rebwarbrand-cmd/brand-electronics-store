@@ -9,20 +9,23 @@ import { T } from "@/components/shop/T";
 import { EmptyNote, PrimaryButton, QuietButton } from "@/components/shop/ui";
 import { success } from "@/lib/haptics";
 import { readable } from "@/lib/layout";
+import { submitOrder } from "@/lib/shop/api";
 import { formatPrice } from "@/lib/shop/format";
+import { dirNow, tr, useI18n } from "@/lib/shop/i18n";
 import { type Customer, type CustomerErrors, buildDeliveryOrder, emptyCustomer, normalizePhone, validateCustomer } from "@/lib/shop/order";
 import { rtl } from "@/lib/shop/rtl";
 import { useShop } from "@/lib/shop/store";
 import { space, useThemeColors } from "@/lib/theme";
 
 const KEY = "brand-electronic/customer/v1";
-type Placed = ReturnType<typeof buildDeliveryOrder>;
+type Placed = ReturnType<typeof buildDeliveryOrder> & { sent: boolean };
 
 export default function CheckoutScreen() {
   const insets = useSafeAreaInsets();
   const c = useThemeColors();
   const { lines, total, count, clear } = useShop();
-  const [customer, setCustomer] = useState<Customer>(emptyCustomer);
+  const { t } = useI18n();
+  const [customer, setCustomer] = useState<Customer>(() => ({ ...emptyCustomer, city: tr("brand.city") }));
   const [errors, setErrors] = useState<CustomerErrors>({});
   const [placed, setPlaced] = useState<Placed | null>(null);
 
@@ -30,7 +33,7 @@ export default function CheckoutScreen() {
   useEffect(() => {
     AsyncStorage.getItem(KEY)
       .then((raw) => {
-        if (raw) setCustomer({ ...emptyCustomer, ...(JSON.parse(raw) as Partial<Customer>) });
+        if (raw) setCustomer((prev) => ({ ...emptyCustomer, city: prev.city, ...(JSON.parse(raw) as Partial<Customer>) }));
       })
       .catch(() => {});
   }, []);
@@ -40,19 +43,24 @@ export default function CheckoutScreen() {
     if (field !== "notes") setErrors((prev) => ({ ...prev, [field]: undefined }));
   };
 
-  const confirm = () => {
+  const [sending, setSending] = useState(false);
+
+  const confirm = async () => {
     const found = validateCustomer(customer);
     setErrors(found);
-    if (Object.keys(found).length) return;
+    if (Object.keys(found).length || sending) return;
     const order = buildDeliveryOrder(
       customer,
       lines.map((l) => ({ name: l.product.name, price: l.product.price, qty: l.qty })),
     );
+    setSending(true);
+    // The store receives the order on the backend; without it the order is still recorded on this device.
+    const sent = await submitOrder(order).catch(() => false);
     AsyncStorage.setItem(KEY, JSON.stringify(customer)).catch(() => {});
-    // The delivery company is connected later: this is where `order` will be sent to it.
     success();
     clear();
-    setPlaced(order);
+    setSending(false);
+    setPlaced({ ...order, sent });
   };
 
   if (placed) {
@@ -64,17 +72,17 @@ export default function CheckoutScreen() {
               <Icon name="checkmark" size={44} color={c.primaryForeground} />
             </View>
             <T w="d" align="center" className="text-[28px] leading-[44px]">
-              شكراً {placed.customer.name}
+              {t("checkout.thanks", { name: placed.customer.name })}
             </T>
             <T align="center" className="text-[17px] leading-[28px] text-muted-foreground">
-              سجّلنا طلبك. سيتصل بك مندوب التوصيل على {placed.customer.phone} لتحديد الموعد.
+              {placed.sent ? t("checkout.sent", { phone: placed.customer.phone }) : t("checkout.saved", { phone: placed.customer.phone })}
             </T>
           </View>
           <View className="rounded-card bg-card px-inset">
-            <SummaryRow label="التوصيل إلى" value={`${placed.customer.city} · ${placed.customer.address}`} />
-            <SummaryRow label="المبلغ عند الاستلام" value={formatPrice(placed.amountToCollect)} last />
+            <SummaryRow label={t("checkout.deliverTo")} value={`${placed.customer.city} · ${placed.customer.address}`} />
+            <SummaryRow label={t("checkout.cod")} value={formatPrice(placed.amountToCollect)} last />
           </View>
-          <PrimaryButton label="العودة إلى المتجر" onPress={() => router.replace("/")} />
+          <PrimaryButton label={t("checkout.backToStore")} onPress={() => router.replace("/")} />
         </ScrollView>
       </View>
     );
@@ -83,7 +91,7 @@ export default function CheckoutScreen() {
   if (!lines.length) {
     return (
       <View className="flex-1 bg-background" style={rtl}>
-        <EmptyNote icon="cart" title="سلتك فارغة" detail="أضف أجهزة إلى السلة أولاً ثم أكمل بيانات التوصيل." action="تصفّح المنتجات" onAction={() => router.replace("/")} />
+        <EmptyNote icon="cart" title={t("cart.emptyTitle")} detail={t("checkout.emptyDetail")} action={t("common.browseProducts")} onAction={() => router.replace("/")} />
       </View>
     );
   }
@@ -97,52 +105,52 @@ export default function CheckoutScreen() {
           contentContainerStyle={{ ...readable, paddingHorizontal: space.margin, paddingTop: space.inset, paddingBottom: space.group, gap: space.group }}
         >
           <View className="gap-item">
-            <Field label="الاسم الكامل" value={customer.name} onChangeText={set("name")} error={errors.name} placeholder="مثال: آرام أحمد" autoComplete="name" textContentType="name" />
+            <Field label={t("checkout.name")} value={customer.name} onChangeText={set("name")} error={errors.name ? t(errors.name) : undefined} placeholder={t("checkout.namePh")} autoComplete="name" textContentType="name" />
             <Field
-              label="رقم الموبايل"
+              label={t("checkout.phone")}
               value={customer.phone}
               onChangeText={set("phone")}
               onBlur={() => {
                 const clean = normalizePhone(customer.phone);
                 if (clean) setCustomer((prev) => ({ ...prev, phone: clean }));
               }}
-              error={errors.phone}
+              error={errors.phone ? t(errors.phone) : undefined}
               placeholder="0750 123 4567"
               keyboardType="phone-pad"
               autoComplete="tel"
               textContentType="telephoneNumber"
             />
-            <Field label="المدينة" value={customer.city} onChangeText={set("city")} error={errors.city} placeholder="رانية" textContentType="addressCity" />
+            <Field label={t("checkout.city")} value={customer.city} onChangeText={set("city")} error={errors.city ? t(errors.city) : undefined} placeholder={t("brand.city")} textContentType="addressCity" />
             <Field
-              label="العنوان"
+              label={t("checkout.address")}
               value={customer.address}
               onChangeText={set("address")}
-              error={errors.address}
-              placeholder="الحي، الشارع، أقرب نقطة دالة"
+              error={errors.address ? t(errors.address) : undefined}
+              placeholder={t("checkout.addressPh")}
               textContentType="fullStreetAddress"
               multiline
             />
-            <Field label="ملاحظات للمندوب (اختياري)" value={customer.notes} onChangeText={set("notes")} placeholder="مثال: الاتصال قبل الوصول" multiline />
+            <Field label={t("checkout.notes")} value={customer.notes} onChangeText={set("notes")} placeholder={t("checkout.notesPh")} multiline />
           </View>
 
           <View className="gap-item">
             <T w="d" className="text-[20px] leading-[32px]">
-              ملخص الطلب
+              {t("checkout.summary")}
             </T>
             <View className="rounded-card bg-card px-inset">
               {lines.map((l) => (
                 <SummaryRow key={l.product.id} label={`${l.product.name} × ${l.qty}`} value={formatPrice(l.product.price * l.qty)} />
               ))}
-              <SummaryRow label={`المجموع · عدد القطع ${count}`} value={formatPrice(total)} strong last />
+              <SummaryRow label={t("checkout.totalLine", { n: count })} value={formatPrice(total)} strong last />
             </View>
-            <T className="text-[13px] leading-[20px] text-muted-foreground">الدفع نقداً عند الاستلام. تُضاف أجور التوصيل عند تأكيد الطلب.</T>
+            <T className="text-[13px] leading-[20px] text-muted-foreground">{t("checkout.codNote")}</T>
           </View>
         </ScrollView>
 
         <View className="border-t-hairline border-border bg-card px-margin pt-item" style={{ paddingBottom: insets.bottom + space.item }}>
           <View className="flex-row gap-item" style={readable}>
-            <QuietButton label="رجوع" onPress={() => router.back()} />
-            <PrimaryButton label={`تأكيد الطلب · ${formatPrice(total)}`} onPress={confirm} className="flex-1" />
+            <QuietButton label={t("common.back")} onPress={() => (router.canGoBack() ? router.back() : router.replace("/"))} />
+            <PrimaryButton label={sending ? t("checkout.sending") : t("checkout.confirm", { price: formatPrice(total) })} onPress={confirm} className="flex-1" />
           </View>
         </View>
       </View>
@@ -167,7 +175,7 @@ function Field({ label, error, multiline, ...input }: TextInputProps & { label: 
             ? "min-h-[52px] rounded-control border-hairline border-destructive bg-card px-inset py-item font-body text-[16px] text-foreground"
             : "min-h-[52px] rounded-control border-hairline border-border bg-card px-inset py-item font-body text-[16px] text-foreground"
         }
-        style={{ textAlign: "right", writingDirection: "rtl", minHeight: multiline ? 88 : 52, textAlignVertical: multiline ? "top" : "center" }}
+        style={{ textAlign: dirNow() === "rtl" ? "right" : "left", writingDirection: dirNow(), minHeight: multiline ? 88 : 52, textAlignVertical: multiline ? "top" : "center" }}
       />
       {error ? <T className="text-[13px] leading-[20px] text-destructive">{error}</T> : null}
     </View>

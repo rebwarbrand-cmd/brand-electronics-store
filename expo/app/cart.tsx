@@ -10,12 +10,14 @@ import { useToast } from "@/components/ui/Toast";
 import { tick } from "@/lib/haptics";
 import { readable } from "@/lib/layout";
 import { formatPrice } from "@/lib/shop/format";
+import { useI18n } from "@/lib/shop/i18n";
 import { rtl } from "@/lib/shop/rtl";
 import { useShop, type CartLine } from "@/lib/shop/store";
 import { space, useThemeColors } from "@/lib/theme";
 
 export default function CartScreen() {
   const insets = useSafeAreaInsets();
+  const { t } = useI18n();
   const { lines, total, count } = useShop();
 
 
@@ -27,14 +29,14 @@ export default function CartScreen() {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{ ...readable, paddingTop: space.inset, paddingBottom: insets.bottom + space.group, paddingHorizontal: space.margin, gap: space.item }}
         ListHeaderComponent={
-count > 0 ? <T className="text-muted-foreground">عدد القطع: {count}</T> : undefined
+count > 0 ? <T className="text-muted-foreground">{t("cart.count", { n: count })}</T> : undefined
         }
         ListEmptyComponent={
           <EmptyNote
             icon="cart"
-            title="سلتك فارغة"
-            detail="أضف الأجهزة التي تعجبك وأرسل طلبك إلى المتجر مباشرة."
-            action="تصفّح الأقسام"
+            title={t("cart.emptyTitle")}
+            detail={t("cart.emptyDetail")}
+            action={t("common.browseCategories")}
             onAction={() => router.push("/categories")}
           />
         }
@@ -44,15 +46,15 @@ count > 0 ? <T className="text-muted-foreground">عدد القطع: {count}</T> 
             <View className="gap-item pt-inset">
               <View className="flex-row items-baseline justify-between">
                 <T w="m" className="text-[17px] leading-[26px]">
-                  المجموع
+                  {t("cart.total")}
                 </T>
                 <T w="d" className="text-[28px] leading-[44px] text-primary dark:text-neon">
                   {formatPrice(total)}
                 </T>
               </View>
-              <PrimaryButton label="متابعة إلى بيانات التوصيل" icon="shippingbox" onPress={() => router.push("/checkout")} />
+              <PrimaryButton label={t("cart.checkout")} icon="shippingbox" onPress={() => router.push("/checkout")} />
               <T align="center" className="text-[13px] leading-[20px] text-muted-foreground">
-                تُضاف أجور التوصيل عند تأكيد الطلب.
+                {t("cart.deliveryNote")}
               </T>
             </View>
           ) : undefined
@@ -64,6 +66,7 @@ count > 0 ? <T className="text-muted-foreground">عدد القطع: {count}</T> 
 
 function CartRow({ line }: { line: CartLine }) {
   const c = useThemeColors();
+  const { t } = useI18n();
   const depth = useDepth();
   const toast = useToast();
   const { setQty, remove } = useShop();
@@ -71,7 +74,7 @@ function CartRow({ line }: { line: CartLine }) {
 
   const drop = () => {
     remove(product.id);
-    toast.show({ message: "أُزيل من السلة", action: { label: "تراجع", onPress: () => setQty(product.id, qty) } });
+    toast.show({ message: t("cart.removedToast"), action: { label: t("cart.undo"), onPress: () => setQty(product.id, qty) } });
   };
   const step = (delta: number) => {
     tick();
@@ -101,7 +104,7 @@ function CartRow({ line }: { line: CartLine }) {
           <View className="flex-row items-center rounded-full bg-secondary">
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel={qty === 1 ? "إزالة من السلة" : "إنقاص الكمية"}
+              accessibilityLabel={qty === 1 ? t("cart.remove") : t("cart.decrease")}
               onPress={() => step(-1)}
               className="h-[44px] w-[44px] items-center justify-center active:opacity-50"
             >
@@ -112,7 +115,7 @@ function CartRow({ line }: { line: CartLine }) {
             </T>
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel="زيادة الكمية"
+              accessibilityLabel={t("cart.increase")}
               onPress={() => step(1)}
               className="h-[44px] w-[44px] items-center justify-center active:opacity-50"
             >

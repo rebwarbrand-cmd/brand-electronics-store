@@ -10,7 +10,6 @@ import { useFonts } from "expo-font";
 import Constants from "expo-constants";
 import { Stack, ThemeProvider } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import { colorScheme } from "nativewind";
 import { useLayoutEffect } from "react";
 import { Platform, View } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
@@ -23,6 +22,10 @@ import { platformStackOptions } from "../components/native/stackOptions";
 import { OSBridge } from "../components/os/OSBridge";
 import { ExpandHost } from "../components/ui/ExpandCard";
 import { ReduceMotionSync, useEntranceReady } from "../lib/motion";
+import { loadAppearance } from "../lib/appearance";
+import { I18nProvider, tr, useI18n } from "../lib/shop/i18n";
+import { installDragScroll } from "../lib/webDragScroll";
+import { CatalogueProvider } from "../lib/shop/catalogue";
 import { rtl } from "../lib/shop/rtl";
 import { ShopProvider } from "../lib/shop/store";
 import { navigationThemes, palette, useAppColorScheme } from "../lib/theme";
@@ -62,6 +65,34 @@ export const unstable_settings = {
   },
 };
 
+/** The nav tree — a component so screen titles re-translate when the language changes. */
+function ShopStack({ colors }: { colors: (typeof palette)[keyof typeof palette] }) {
+  useI18n();
+  return (
+    <Stack
+      screenOptions={{
+        headerShown: false,
+        ...platformStackOptions,
+        headerBackButtonDisplayMode: "minimal",
+        headerShadowVisible: false,
+        headerTintColor: colors.primary,
+        headerTitleStyle: { fontFamily: "NotoKufiArabic_700Bold", color: colors.foreground },
+        headerStyle: Platform.OS === "web" ? { backgroundColor: colors.background } : undefined,
+        contentStyle: { backgroundColor: colors.background },
+      }}
+    >
+      <Stack.Screen name="(tabs)" />
+      <Stack.Screen name="product/[id]" />
+      <Stack.Screen name="category/[id]" options={{ headerShown: true, title: "" }} />
+      <Stack.Screen name="offers" options={{ headerShown: false }} />
+      <Stack.Screen name="cart" options={{ headerShown: true, title: tr("cart.title") }} />
+      <Stack.Screen name="favorites" options={{ headerShown: true, title: tr("fav.title") }} />
+      <Stack.Screen name="checkout" options={{ headerShown: true, title: tr("checkout.title") }} />
+      <Stack.Screen name="search" options={{ headerShown: true, title: tr("search.title") }} />
+    </Stack>
+  );
+}
+
 export default function RootLayout() {
   const scheme = useAppColorScheme();
   const entranceReady = useEntranceReady();
@@ -69,9 +100,10 @@ export default function RootLayout() {
   const colors = palette[scheme];
 
   useLayoutEffect(() => {
-    // Native applies app.json's userInterfaceStyle itself; on web nothing reads it, so seed NativeWind's store.
-    if (Platform.OS !== "web") return;
-    colorScheme.set(userInterfaceStyle === "automatic" ? "system" : userInterfaceStyle);
+    // Stored appearance choice (نهاري/ليلي/حسب النظام); first run follows userInterfaceStyle.
+    loadAppearance(userInterfaceStyle === "automatic" ? "system" : userInterfaceStyle);
+    // Desktop mice drag horizontal lists to scroll them (no-op on native).
+    installDragScroll();
   }, []);
 
   useLayoutEffect(() => {
@@ -95,34 +127,19 @@ export default function RootLayout() {
                 <ReduceMotionSync />
                 <OSBridge />
                 <StatusBar style="auto" />
-                <ShopProvider>
-                  <ExpandHost>
-                    {/* Arabic, right to left, on every phone language. */}
-                    <View style={[{ flex: 1 }, rtl]}>
-                      <Stack
-                        screenOptions={{
-                          headerShown: false,
-                          ...platformStackOptions,
-                          headerBackButtonDisplayMode: "minimal",
-                          headerShadowVisible: false,
-                          headerTintColor: colors.primary,
-                          headerTitleStyle: { fontFamily: "NotoKufiArabic_700Bold", color: colors.foreground },
-                          headerStyle: Platform.OS === "web" ? { backgroundColor: colors.background } : undefined,
-                          contentStyle: { backgroundColor: colors.background },
-                        }}
-                      >
-                        <Stack.Screen name="(tabs)" />
-                        <Stack.Screen name="product/[id]" />
-                        <Stack.Screen name="category/[id]" options={{ headerShown: true, title: "" }} />
-                        <Stack.Screen name="cart" options={{ headerShown: true, title: "السلة" }} />
-                        <Stack.Screen name="favorites" options={{ headerShown: true, title: "المفضلة" }} />
-                        <Stack.Screen name="checkout" options={{ headerShown: true, title: "بيانات التوصيل" }} />
-                        <Stack.Screen name="search" options={{ headerShown: true, title: "بحث" }} />
-                      </Stack>
-                    </View>
-                  </ExpandHost>
-                  <ToastHost />
-                </ShopProvider>
+                <I18nProvider>
+                  <CatalogueProvider>
+                    <ShopProvider>
+                      <ExpandHost>
+                        {/* Screens mirror themselves: Arabic and Sorani read right to left. */}
+                        <View style={[{ flex: 1 }, rtl]}>
+                          <ShopStack colors={colors} />
+                        </View>
+                      </ExpandHost>
+                      <ToastHost />
+                    </ShopProvider>
+                  </CatalogueProvider>
+                </I18nProvider>
               </ThemeProvider>
             </LovableSimulatorGuard>
           </LovablePreviewSafeArea>

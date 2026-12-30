@@ -1,0 +1,47 @@
+@import "tailwindcss";
+
+@theme {
+  --font-body: "Vazirmatn", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --color-page: #0b1210;
+  --color-card: #141d1a;
+  --color-elev: #1d2925;
+  --color-line: #26332e;
+  --color-ink: #f1f6f4;
+  --color-dim: #9fb0a9;
+  --color-brand: #1f8a68;
+  --color-brand-deep: #14604a;
+  --color-neon: #5ee08f;
+  --color-danger: #ff6961;
+  --color-warn: #eab308;
+}
+
+html {
+  font-family: var(--font-body);
+}
+
+body {
+  background: var(--color-page);
+  color: var(--color-ink);
+}
+
+/* subtle card borders in a sea of dark green */
+.card {
+  background: var(--color-card);
+  border: 1px solid var(--color-line);
+  border-radius: 16px;
+}
+
+input,
+select,
+textarea {
+  outline: none;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-elev);
+  border-radius: 8px;
+}
