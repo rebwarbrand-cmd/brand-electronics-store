@@ -32,26 +32,22 @@ export type FeedRow = { key: string; kind: "products"; items: Product[] } | { ke
 const ROWS_BETWEEN_ADS = 2;
 
 /**
- * The home feed: the catalogue in rows of `columns`, an advert after every two rows, repeated for `cycles` rounds so
- * scrolling never runs out. Each round starts the catalogue from a different product.
+ * The home feed: the catalogue once through, in rows of `columns`, with an advert after every two rows.
+ * No repetition — a small catalogue must not loop the same products in the customer's face.
  */
-export function buildFeed(cycles: number, columns: number, catalogue: readonly Product[] = products, adverts: readonly Ad[] = ads): FeedRow[] {
+export function buildFeed(columns: number, catalogue: readonly Product[] = products, adverts: readonly Ad[] = ads): FeedRow[] {
   const rows: FeedRow[] = [];
   const size = Math.max(1, columns);
   let adIndex = 0;
   let sinceAd = 0;
-  for (let cycle = 0; cycle < cycles; cycle++) {
-    const shift = catalogue.length ? (cycle * 3) % catalogue.length : 0;
-    const round = [...catalogue.slice(shift), ...catalogue.slice(0, shift)];
-    for (let i = 0; i < round.length; i += size) {
-      rows.push({ key: `${cycle}-p${i}`, kind: "products", items: round.slice(i, i + size) });
-      sinceAd += 1;
-      if (sinceAd === ROWS_BETWEEN_ADS && adverts.length) {
-        const ad = adverts[adIndex % adverts.length]!;
-        rows.push({ key: `${cycle}-a${adIndex}`, kind: "ad", ad });
-        adIndex += 1;
-        sinceAd = 0;
-      }
+  for (let i = 0; i < catalogue.length; i += size) {
+    rows.push({ key: `p${i}`, kind: "products", items: catalogue.slice(i, i + size) });
+    sinceAd += 1;
+    if (sinceAd === ROWS_BETWEEN_ADS && adverts.length) {
+      const ad = adverts[adIndex % adverts.length]!;
+      rows.push({ key: `a${adIndex}`, kind: "ad", ad });
+      adIndex += 1;
+      sinceAd = 0;
     }
   }
   return rows;

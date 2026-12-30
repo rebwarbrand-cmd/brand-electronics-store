@@ -80,6 +80,8 @@ const D: Record<Lang, Record<string, string>> = {
     "home.allOffers": "كل العروض",
     "home.brands": "ماركات في متجرنا",
     "home.brandProducts": "منتجات {name}",
+    "home.followInsta": "تابعنا على إنستغرام",
+    "home.followInstaSub": "جديد الأجهزة والعروض يصل يومياً على صفحتنا",
     "home.discover": "اكتشف المزيد",
 
     "cats.title": "الأقسام",
@@ -298,6 +300,8 @@ const D: Record<Lang, Record<string, string>> = {
     "home.allOffers": "هەموو ئۆفەرەکان",
     "home.brands": "براندەکانی کۆگاکەمان",
     "home.brandProducts": "بەرهەمەکانی {name}",
+    "home.followInsta": "لە ئینستاگرام شوێنمان بکە",
+    "home.followInstaSub": "نوێترین ئامێرەکان و ئۆفەرەکان ڕۆژانە دەگەنە پەڕەکەمان",
     "home.discover": "زیاتر بپشکنە",
 
     "cats.title": "بەشەکان",
@@ -516,6 +520,8 @@ const D: Record<Lang, Record<string, string>> = {
     "home.allOffers": "All offers",
     "home.brands": "Brands in our store",
     "home.brandProducts": "{name} products",
+    "home.followInsta": "Follow us on Instagram",
+    "home.followInstaSub": "New appliances and offers land on our page daily",
     "home.discover": "Discover more",
 
     "cats.title": "Categories",

@@ -13,12 +13,18 @@ export const backendConfigured = Boolean(url && key);
 
 type InstagramClip = Pick<Reel, "id" | "title" | "url" | "videoUrl"> & { thumbnail?: string };
 
+/** Instagram captions end in a cloud of hashtags — often nothing else. The app shows only the words. */
+function cleanCaption(title: string): string {
+  return title.replace(/#[^\s#]+/g, " ").replace(/\s{2,}/g, " ").trim();
+}
+
 export async function fetchInstagramReels(signal: AbortSignal): Promise<Reel[]> {
   const response = await fetch(`${url}/functions/v1/instagram-reels`, { headers: { apikey: key }, signal });
   if (!response.ok) throw new Error(`Instagram feed ${response.status}`);
   const clips: InstagramClip[] = await response.json();
   return clips.map(({ thumbnail, ...clip }) => ({
     ...clip,
+    title: cleanCaption(clip.title),
     category: "",
     cover: thumbnail ? { uri: thumbnail } : require("../../assets/banners/storefront.jpg"),
   }));

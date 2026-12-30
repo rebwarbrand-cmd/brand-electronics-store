@@ -2,8 +2,8 @@ import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { router, useIsFocused } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import { useMemo, useState } from "react";
-import { FlatList, Pressable, View } from "react-native";
+import { useMemo } from "react";
+import { FlatList, Linking, Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { AdCard } from "@/components/shop/ads";
@@ -30,16 +30,10 @@ export default function HomeScreen() {
   const focused = useIsFocused();
   const { columns, width } = useColumns(150);
   const { products, ads } = useShopData();
-  // The showroom card and a reels strip ride the feed as adverts, whatever the backend's campaigns are;
-  // the reels strip appears early and again mid-rotation so it stays present through the endless feed.
-  const adverts = useMemo(() => {
-    const strip = { kind: "reels", id: "reels-strip" } as Ad;
-    const middle = Math.max(1, Math.floor(ads.length / 2));
-    return [{ kind: "showroom", id: "showroom" } as Ad, strip, ...ads.slice(0, middle), { ...strip, id: "reels-strip-b" }, ...ads.slice(middle)];
-  }, [ads]);
-  // The feed grows by another round each time its end comes near, so it never runs out.
-  const [cycles, setCycles] = useState(2);
-  const rows = useMemo(() => buildFeed(cycles, columns, products, adverts), [cycles, columns, products, adverts]);
+  // The showroom card and a reels strip ride the feed as its first adverts, whatever the backend's campaigns are.
+  const adverts = useMemo(() => [{ kind: "showroom", id: "showroom" } as Ad, { kind: "reels", id: "reels-strip" } as Ad, ...ads], [ads]);
+  // One pass through the catalogue — no repeated rounds of the same products.
+  const rows = useMemo(() => buildFeed(columns, products, adverts), [columns, products, adverts]);
   const st = useScrollTop<FlatList<FeedRow>>();
 
   return (
@@ -53,10 +47,9 @@ export default function HomeScreen() {
         keyExtractor={(row) => row.key}
         showsVerticalScrollIndicator={false}
         ListHeaderComponent={<HomeHeader top={insets.top} />}
+        ListFooterComponent={<FeedFooter />}
         ItemSeparatorComponent={Gap}
         contentContainerStyle={{ paddingBottom: clearance + space.group }}
-        onEndReachedThreshold={1.5}
-        onEndReached={() => setCycles((c) => c + 1)}
         renderItem={({ item }) =>
           item.kind === "ad" ? (
             <View className="px-margin">
@@ -80,12 +73,41 @@ function Gap() {
   return <View style={{ height: space.item }} />;
 }
 
+/** The feed's closing note instead of looping the catalogue: send the customer to the living channel. */
+function FeedFooter() {
+  const { t } = useI18n();
+  return (
+    <View className="mx-margin mt-group items-center overflow-hidden rounded-card px-inset py-group" style={{ backgroundColor: "#0a1a15" }}>
+      <View className="h-[52px] w-[52px] items-center justify-center rounded-full" style={{ backgroundColor: "#16332a" }}>
+        <Icon name="camera" size={24} color="#87f2be" />
+      </View>
+      <T w="d" align="center" className="mt-item text-[18px] leading-[28px] text-white dark:text-white">
+        {t("home.followInsta")}
+      </T>
+      <T align="center" className="mt-inline text-[13px] leading-[20px] text-white/65 dark:text-white/65">
+        {t("home.followInstaSub")}
+      </T>
+      <Pressable
+        accessibilityRole="link"
+        accessibilityLabel={t("home.followInsta")}
+        onPress={() => Linking.openURL("https://www.instagram.com/brand_electronic_ranya/").catch(() => {})}
+        className="mt-item min-h-[46px] flex-row items-center gap-stack rounded-full px-inset active:opacity-70"
+        style={{ backgroundColor: "#87f2be" }}
+      >
+        <Icon name="camera" size={17} color="#0c2a1c" />
+        <T w="b" className="text-[14px] leading-[22px]" style={{ color: "#0c2a1c" }}>
+          @brand_electronic_ranya
+        </T>
+      </Pressable>
+    </View>
+  );
+}
+
 function HomeHeader({ top }: { top: number }) {
   const c = useThemeColors();
   const { t } = useI18n();
   const { count } = useShop();
-  const { banners, brands, categories, offers } = useShopData();
-  const deals = offers();
+  const { banners, brands, categories } = useShopData();
 
   return (
     <View className="gap-group pb-item">
@@ -140,11 +162,6 @@ function HomeHeader({ top }: { top: number }) {
       <View className="gap-stack">
         <SectionHeader title={t("home.categories")} action={t("common.allCategories")} href="/categories" />
         <HList data={categories} keyExtractor={(cat) => cat.id} renderItem={(cat) => <CategoryTile category={cat} />} />
-      </View>
-
-      <View className="gap-stack">
-        <SectionHeader title={t("home.todaysOffers")} action={t("home.allOffers")} href="/offers" />
-        <HList data={deals} keyExtractor={(p) => p.id} renderItem={(p) => <ProductCard product={p} width={172} />} />
       </View>
 
       <View className="gap-stack">

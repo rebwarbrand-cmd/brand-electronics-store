@@ -70,7 +70,7 @@ function ReelThumb({ reel }: { reel: Reel }) {
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={t("reelsAd.watch", { name: reel.title })}
+      accessibilityLabel={reel.title ? t("reelsAd.watch", { name: reel.title }) : t("reelsAd.title")}
       onPress={() => openReel(reel.id)}
       className="overflow-hidden active:opacity-80"
       style={{ width: THUMB_WIDTH, height: THUMB_HEIGHT, borderRadius: 14, backgroundColor: "#12271f" }}
@@ -82,11 +82,13 @@ function ReelThumb({ reel }: { reel: Reel }) {
           <Icon name="play.fill" size={16} color="#ffffff" />
         </View>
       </View>
-      <View style={[{ position: "absolute", bottom: 0, left: 0, right: 0, padding: space.stack }, rtl]}>
-        <T w="b" numberOfLines={2} className="text-[12px] leading-[17px] text-white dark:text-white">
-          {reel.title}
-        </T>
-      </View>
+      {reel.title ? (
+        <View style={[{ position: "absolute", bottom: 0, left: 0, right: 0, padding: space.stack }, rtl]}>
+          <T w="b" numberOfLines={2} className="text-[12px] leading-[17px] text-white dark:text-white">
+            {reel.title}
+          </T>
+        </View>
+      ) : null}
     </Pressable>
   );
 }
