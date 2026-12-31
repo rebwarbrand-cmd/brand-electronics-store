@@ -13,6 +13,9 @@
         "EXPO_PUBLIC_SUPABASE_URL": "https://sflkswwqmtwrkvrgjvqm.supabase.co",
         "EXPO_PUBLIC_SUPABASE_ANON_KEY": "sb_publishable_WwAE_t5j68ipIP8_lZXTng_cZeDSmeB",
         "EXPO_PUBLIC_INSTAGRAM_REELS": "true"
+      },
+      "ios": {
+        "credentialsSource": "local"
       }
     },
     "production": {
@@ -21,6 +24,20 @@
         "EXPO_PUBLIC_SUPABASE_URL": "https://sflkswwqmtwrkvrgjvqm.supabase.co",
         "EXPO_PUBLIC_SUPABASE_ANON_KEY": "sb_publishable_WwAE_t5j68ipIP8_lZXTng_cZeDSmeB",
         "EXPO_PUBLIC_INSTAGRAM_REELS": "true"
+      },
+      "ios": {
+        "credentialsSource": "local"
+      }
+    }
+  },
+  "submit": {
+    "production": {
+      "ios": {
+        "ascApiKeyPath": "C:/Users/PC/apple-keys/AuthKey_TH35CL82WY.p8",
+        "ascApiKeyId": "TH35CL82WY",
+        "ascApiKeyIssuerId": "dad40a4e-b143-4c30-a5cb-af06cb74f2be",
+        "appleTeamId": "4UGK5N3DRX",
+        "ascAppId": "6854716121"
       }
     }
   }

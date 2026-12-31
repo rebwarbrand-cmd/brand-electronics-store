@@ -15,7 +15,10 @@
     "ios": {
       "supportsTablet": false,
       "requireFullScreen": true,
-      "bundleIdentifier": "com.brandelectronic.app"
+      "bundleIdentifier": "com.brandelectronic.app",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
     },
     "web": {
       "bundler": "metro",
@@ -24,6 +27,12 @@
     "plugins": [
       "./plugins/lovable-android-min-sdk",
       "expo-router",
+      [
+        "expo-notifications",
+        {
+          "enableRemoteNotifications": false
+        }
+      ],
       "expo-asset",
       "expo-status-bar",
       "expo-web-browser",
