@@ -9,6 +9,7 @@ const NAV = [
   { to: "/products", label: "المنتجات", icon: "📦" },
   { to: "/categories", label: "الأقسام", icon: "🗂️" },
   { to: "/content", label: "المحتوى والإعلانات", icon: "📣" },
+  { to: "/notifications", label: "الإشعارات", icon: "🔔" },
 ];
 
 export function Shell() {

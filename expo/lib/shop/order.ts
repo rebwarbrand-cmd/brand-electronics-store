@@ -29,8 +29,15 @@ export function validateCustomer(c: Customer): CustomerErrors {
   return errors;
 }
 
+/** RFC 4122 v4 shape from non-crypto randomness — an idempotency key, not a security token. */
+export function newClientRef(): string {
+  const hex = (n: number) => Math.floor(Math.random() * n).toString(16);
+  const group = (n: number) => Array.from({ length: n }, () => hex(16)).join("");
+  return `${group(8)}-${group(4)}-4${group(3)}-${hex(4)}${group(3)}-${group(12)}`.slice(0, 36);
+}
+
 /** What the delivery company will receive once it is connected: the customer, the items and the amount to collect. */
-export function buildDeliveryOrder(customer: Customer, lines: readonly OrderLine[]) {
+export function buildDeliveryOrder(customer: Customer, lines: readonly OrderLine[], clientRef: string) {
   return {
     customer: {
       name: customer.name.trim(),
@@ -42,5 +49,6 @@ export function buildDeliveryOrder(customer: Customer, lines: readonly OrderLine
     items: lines.map((l) => ({ name: l.name, qty: l.qty, unitPrice: l.price })),
     amountToCollect: cartTotal(lines),
     currency: "IQD",
+    clientRef,
   };
 }

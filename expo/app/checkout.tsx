@@ -1,6 +1,6 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { router } from "expo-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { KeyboardAvoidingView, Platform, ScrollView, TextInput, type TextInputProps, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -13,7 +13,7 @@ import { readable } from "@/lib/layout";
 import { submitOrder } from "@/lib/shop/api";
 import { formatPrice } from "@/lib/shop/format";
 import { dirNow, tr, useI18n } from "@/lib/shop/i18n";
-import { type Customer, type CustomerErrors, buildDeliveryOrder, emptyCustomer, normalizePhone, validateCustomer } from "@/lib/shop/order";
+import { type Customer, type CustomerErrors, buildDeliveryOrder, emptyCustomer, newClientRef, normalizePhone, validateCustomer } from "@/lib/shop/order";
 import { rtl } from "@/lib/shop/rtl";
 import { useShop } from "@/lib/shop/store";
 import { space, useThemeColors } from "@/lib/theme";
@@ -45,6 +45,9 @@ export default function CheckoutScreen() {
   };
 
   const [sending, setSending] = useState(false);
+  // One idempotency key per order attempt: a double-tap or a network retry of the same confirm
+  // collapses into a single row in the store, while the next order after a success starts fresh.
+  const clientRef = useRef(newClientRef());
 
   const confirm = async () => {
     const found = validateCustomer(customer);
@@ -53,6 +56,7 @@ export default function CheckoutScreen() {
     const order = buildDeliveryOrder(
       customer,
       lines.map((l) => ({ name: l.product.name, price: l.product.price, qty: l.qty })),
+      clientRef.current,
     );
     setSending(true);
     // The store receives the order on the backend; without it the order is still recorded on this device.
@@ -62,6 +66,7 @@ export default function CheckoutScreen() {
     clear();
     setSending(false);
     setPlaced({ ...order, sent });
+    clientRef.current = newClientRef();
   };
 
   if (placed) {

@@ -25,14 +25,9 @@
       "output": "single"
     },
     "plugins": [
-      "./plugins/lovable-android-min-sdk",
+      "./plugins/android-min-sdk",
       "expo-router",
-      [
-        "expo-notifications",
-        {
-          "enableRemoteNotifications": false
-        }
-      ],
+      "expo-notifications",
       "expo-asset",
       "expo-status-bar",
       "expo-web-browser",

@@ -6,6 +6,7 @@ import { Categories } from "./pages/Categories";
 import { Content } from "./pages/Content";
 import { Dashboard } from "./pages/Dashboard";
 import { Login } from "./pages/Login";
+import { Notifications } from "./pages/Notifications";
 import { Orders } from "./pages/Orders";
 import { Products } from "./pages/Products";
 
@@ -17,6 +18,7 @@ export function App() {
         <Route element={<Shell />}>
           <Route index element={<Dashboard />} />
           <Route path="orders" element={<Orders />} />
+          <Route path="notifications" element={<Notifications />} />
           <Route path="products" element={<Products />} />
           <Route path="categories" element={<Categories />} />
           <Route path="content" element={<Content />} />

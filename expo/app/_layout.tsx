@@ -14,16 +14,13 @@ import { useLayoutEffect } from "react";
 import { Platform, View } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
-import { LovablePreviewErrorReporter } from "../components/lovable-preview-error-reporter";
-import { isEmbeddedWeb, LovablePreviewSafeArea } from "../components/lovable-preview-safe-area";
-import { LovablePreviewTextSelection } from "../components/lovable-preview-text-selection";
-import { LovableSimulatorGuard } from "../components/lovable-simulator-guard";
 import { platformStackOptions } from "../components/native/stackOptions";
 import { OSBridge } from "../components/os/OSBridge";
 import { ExpandHost } from "../components/ui/ExpandCard";
 import { ReduceMotionSync, useEntranceReady } from "../lib/motion";
 import { loadAppearance } from "../lib/appearance";
 import { I18nProvider, useI18n } from "../lib/shop/i18n";
+import { registerForPush, usePushRouting } from "../lib/shop/push";
 import { installDragScroll } from "../lib/webDragScroll";
 import { CatalogueProvider } from "../lib/shop/catalogue";
 import { rtl } from "../lib/shop/rtl";
@@ -38,32 +35,16 @@ declare const document: {
 
 const userInterfaceStyle = Constants.expoConfig?.userInterfaceStyle ?? "light";
 
-// A screen opened directly by a reload gets the home screen under it, so back works.
-// Resolved from existing routes: an anchor naming a missing route throws on launch.
-const homeRoutes =
-  __DEV__ && isEmbeddedWeb
-    ? require.context("./", true, /^\.\/(?:(?:\([^/]+\)\/)?index|\([^/]+\)\/_layout)\.[jt]sx?$/)
-    : null;
+export const unstable_settings = { anchor: "(tabs)" };
 
-/** Returns the route name of the app's home screen, or undefined when there is no single one. */
-function findHomeRoute(routeFiles: string[]): string | undefined {
-  const groups = routeFiles
-    .filter((file) => /\/index\.[jt]sx?$/.test(file))
-    .map((file) => /^\.\/(\([^/]+\))\//.exec(file)?.[1]);
-  if (groups.includes(undefined)) return "index";
-  if (groups.length !== 1) return undefined;
-  // A group without its own _layout names its home route "(group)/index".
-  const group = groups[0];
-  // Expo Router splits an array group such as "(home,search)" into routes named per member.
-  if (group?.includes(",")) return undefined;
-  return routeFiles.some((file) => file.startsWith(`./${group}/_layout.`)) ? group : `${group}/index`;
+/** Push registration runs once per launch; taps on notifications route into the shop. */
+function PushBridge() {
+  usePushRouting();
+  useLayoutEffect(() => {
+    registerForPush();
+  }, []);
+  return null;
 }
-
-export const unstable_settings = {
-  get anchor() {
-    return homeRoutes ? findHomeRoute(homeRoutes.keys()) : undefined;
-  },
-};
 
 /** The nav tree — a component so screen titles re-translate when the language changes. */
 function ShopStack({ colors }: { colors: (typeof palette)[keyof typeof palette] }) {
@@ -120,31 +101,25 @@ export default function RootLayout() {
     // Native gesture components need this root, and Expo Router does not provide it.
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>
-        <LovablePreviewErrorReporter>
-          <LovablePreviewSafeArea>
-            <LovableSimulatorGuard>
-              <ThemeProvider value={navigationThemes[scheme]}>
-                <LovablePreviewTextSelection />
-                <ReduceMotionSync />
-                <OSBridge />
-                <StatusBar style="auto" />
-                <I18nProvider>
-                  <CatalogueProvider>
-                    <ShopProvider>
-                      <ExpandHost>
-                        {/* Screens mirror themselves: Arabic and Sorani read right to left. */}
-                        <View style={[{ flex: 1 }, rtl]}>
-                          <ShopStack colors={colors} />
-                        </View>
-                      </ExpandHost>
-                      <ToastHost />
-                    </ShopProvider>
-                  </CatalogueProvider>
-                </I18nProvider>
-              </ThemeProvider>
-            </LovableSimulatorGuard>
-          </LovablePreviewSafeArea>
-        </LovablePreviewErrorReporter>
+        <ThemeProvider value={navigationThemes[scheme]}>
+          <ReduceMotionSync />
+          <OSBridge />
+          <PushBridge />
+          <StatusBar style="auto" />
+          <I18nProvider>
+            <CatalogueProvider>
+              <ShopProvider>
+                <ExpandHost>
+                  {/* Screens mirror themselves: Arabic and Sorani read right to left. */}
+                  <View style={[{ flex: 1 }, rtl]}>
+                    <ShopStack colors={colors} />
+                  </View>
+                </ExpandHost>
+                <ToastHost />
+              </ShopProvider>
+            </CatalogueProvider>
+          </I18nProvider>
+        </ThemeProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>
   );

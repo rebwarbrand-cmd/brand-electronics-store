@@ -149,9 +149,29 @@ export async function fetchCatalogue(): Promise<CatalogueData | null> {
 
 export type PlacedOrder = ReturnType<typeof buildDeliveryOrder>;
 
-/** Sends a confirmed order to the store; false keeps the order when the backend is off. */
+/**
+ * Sends a confirmed order to the store; false keeps the order when the backend is off.
+ * The validated RPC is the path going forward — it rate-limits floods and collapses retries
+ * of the same checkout into one row; the direct insert stays as a fallback until the policy
+ * that allows it is dropped (see server/supabase/order-security.sql).
+ */
 export async function submitOrder(order: PlacedOrder): Promise<boolean> {
   if (!backendConfigured) return false;
+  try {
+    await rest("rpc/place_order", {
+      method: "POST",
+      body: JSON.stringify({
+        p_customer: order.customer,
+        p_items: order.items,
+        p_amount: order.amountToCollect,
+        p_currency: order.currency,
+        p_client_ref: order.clientRef,
+      }),
+    });
+    return true;
+  } catch {
+    // The RPC is missing until order-security.sql runs, or the order tripped a validation/rate limit.
+  }
   await rest("orders", {
     method: "POST",
     body: JSON.stringify({ customer: order.customer, items: order.items, amount: order.amountToCollect, currency: order.currency }),
@@ -161,3 +181,14 @@ export async function submitOrder(order: PlacedOrder): Promise<boolean> {
 
 // Order management lives in the standalone web dashboard (admin/), which uses
 // Supabase Auth + admin RLS policies — the app itself only places orders.
+
+// --- Push notifications ------------------------------------------------------
+
+/** Registers (or refreshes) this phone's Expo push token so the store can broadcast offers. */
+export async function registerPushToken(token: string, platform: string, lang: string): Promise<void> {
+  if (!backendConfigured) return;
+  await rest("rpc/register_push_token", {
+    method: "POST",
+    body: JSON.stringify({ p_token: token, p_platform: platform, p_lang: lang }),
+  });
+}
