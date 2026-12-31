@@ -46,7 +46,7 @@ export function buildDeliveryOrder(customer: Customer, lines: readonly OrderLine
       address: customer.address.trim(),
       notes: customer.notes.trim(),
     },
-    items: lines.map((l) => ({ name: l.name, qty: l.qty, unitPrice: l.price })),
+    items: lines.map((l) => ({ id: l.id ?? "", name: l.name, qty: l.qty, unitPrice: l.price })),
     amountToCollect: cartTotal(lines),
     currency: "IQD",
     clientRef,

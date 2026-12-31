@@ -55,7 +55,7 @@ export default function CheckoutScreen() {
     if (Object.keys(found).length || sending) return;
     const order = buildDeliveryOrder(
       customer,
-      lines.map((l) => ({ name: l.product.name, price: l.product.price, qty: l.qty })),
+      lines.map((l) => ({ id: l.product.id, name: l.product.name, price: l.product.price, qty: l.qty })),
       clientRef.current,
     );
     setSending(true);

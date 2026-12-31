@@ -2,10 +2,10 @@
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import "../global.css";
 import "../lib/shop/rtl";
-import { NotoKufiArabic_700Bold } from "@expo-google-fonts/noto-kufi-arabic/700Bold";
-import { Vazirmatn_400Regular } from "@expo-google-fonts/vazirmatn/400Regular";
-import { Vazirmatn_500Medium } from "@expo-google-fonts/vazirmatn/500Medium";
-import { Vazirmatn_700Bold } from "@expo-google-fonts/vazirmatn/700Bold";
+const NotoKufiArabic_700Bold = require("../assets/fonts/NotoKufiArabic_700Bold.ttf");
+const Vazirmatn_400Regular = require("../assets/fonts/Vazirmatn_400Regular.ttf");
+const Vazirmatn_500Medium = require("../assets/fonts/Vazirmatn_500Medium.ttf");
+const Vazirmatn_700Bold = require("../assets/fonts/Vazirmatn_700Bold.ttf");
 import { useFonts } from "expo-font";
 import Constants from "expo-constants";
 import { Stack, ThemeProvider } from "expo-router";

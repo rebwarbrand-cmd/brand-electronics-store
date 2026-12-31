@@ -1,5 +1,5 @@
-import { MaterialSymbols_400Regular } from "@expo-google-fonts/material-symbols/400Regular";
-import { MaterialSymbols_400Regular_Filled } from "@expo-google-fonts/material-symbols/400Regular_Filled";
+const MaterialSymbols_400Regular = require("../assets/fonts/MaterialSymbols_400Regular.ttf");
+const MaterialSymbols_400Regular_Filled = require("../assets/fonts/MaterialSymbols_400Regular_Filled.ttf");
 
 import type { MaterialWeight } from "./symbolFill";
 

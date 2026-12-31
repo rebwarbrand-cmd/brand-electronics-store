@@ -12,7 +12,7 @@ export function discountPercent(price: number, oldPrice?: number): number {
   return Math.round((1 - price / oldPrice) * 100);
 }
 
-export type OrderLine = { name: string; price: number; qty: number };
+export type OrderLine = { name: string; price: number; qty: number; id?: string };
 
 export function cartTotal(lines: readonly Pick<OrderLine, "price" | "qty">[]): number {
   return lines.reduce((sum, line) => sum + line.price * line.qty, 0);
