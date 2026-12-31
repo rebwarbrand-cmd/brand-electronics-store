@@ -7,6 +7,7 @@ import { FlatList, Linking, Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { AdCard } from "@/components/shop/ads";
+import { AssistantFab } from "@/components/shop/AssistantFab";
 import { BANNER_HEIGHT, BannerCarousel } from "@/components/shop/BannerCarousel";
 import { Icon } from "@/components/shop/Icon";
 import { ProductCard } from "@/components/shop/ProductCard";
@@ -65,6 +66,7 @@ export default function HomeScreen() {
         }
       />
       <ScrollTopButton show={st.show} onPress={st.top} bottom={clearance + 14} />
+      <AssistantFab bottom={clearance + 14} />
     </View>
   );
 }

@@ -1,13 +1,13 @@
 import { useEffect, useState } from "react";
 
-import { deleteRow, listAds, listBanners, listCategories, listProducts, listReels, upsertRow } from "../api";
+import { deleteComment, deleteRow, listAds, listBanners, listCategories, listProducts, listReels, listRecentComments, upsertRow, type ReelComment } from "../api";
 import { ImageField } from "../components/ImageField";
 import { Modal } from "../components/Modal";
 import type { Ad, AdKind, Banner, Category, Product, Reel } from "../types";
 import { AD_KIND_AR } from "../types";
 import { Badge, Btn, ConfirmBtn, Empty, Field, Input, PageTitle, Select, Spinner, Toast } from "../ui";
 
-type Tab = "banners" | "reels" | "ads";
+type Tab = "banners" | "reels" | "ads" | "comments";
 
 export function Content() {
   const [tab, setTab] = useState<Tab>("banners");
@@ -15,8 +15,9 @@ export function Content() {
   const [reels, setReels] = useState<Reel[] | null>(null);
   const [ads, setAds] = useState<Ad[] | null>(null);
   const [cats, setCats] = useState<Category[]>([]);
+  const [comments, setComments] = useState<ReelComment[] | null>(null);
   const [products, setProducts] = useState<Product[]>([]);
-  const [editing, setEditing] = useState<{ kind: Tab; row: Banner | Reel | Ad } | null>(null);
+  const [editing, setEditing] = useState<{ kind: Exclude<Tab, "comments">; row: Banner | Reel | Ad } | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [err, setErr] = useState("");
 
@@ -26,6 +27,7 @@ export function Content() {
     listAds().then(setAds).catch((e) => setErr(e.message));
     listCategories().then(setCats).catch(() => {});
     listProducts().then(setProducts).catch(() => {});
+    listRecentComments().then(setComments).catch(() => setComments([]));
   };
   useEffect(load, []);
   useEffect(() => {
@@ -148,6 +150,30 @@ export function Content() {
                   تعديل
                 </button>
                 <ConfirmBtn label="حذف" onConfirm={() => deleteRow("ads", a.id).then(load)} />
+              </div>
+            ))}
+          </div>
+        )
+      ) : null}
+
+      {tab === "comments" ? (
+        !comments ? (
+          <Spinner />
+        ) : !comments.length ? (
+          <Empty text="لا تعليقات بعد — تظهر تعليقات الزبائن على الريلز هنا" />
+        ) : (
+          <div className="space-y-2">
+            <p className="mb-3 text-sm text-dim">أحدث ١٠٠ تعليق على الريلز — احذف ما يسيء أو يزعج</p>
+            {comments.map((row) => (
+              <div key={row.id} className="card flex items-center gap-3 p-4">
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm font-bold leading-relaxed">{row.body}</p>
+                  <p className="mt-1 text-[11px] text-dim">
+                    ريل «{reels?.find((reel) => reel.id === row.reel_id)?.title ?? row.reel_id}» · {new Date(row.created_at).toLocaleDateString("ar-IQ")}{" "}
+                    {new Date(row.created_at).toLocaleTimeString("ar-IQ", { hour: "2-digit", minute: "2-digit" })}
+                  </p>
+                </div>
+                <ConfirmBtn label="حذف" onConfirm={() => deleteComment(row.id).then(load)} />
               </div>
             ))}
           </div>

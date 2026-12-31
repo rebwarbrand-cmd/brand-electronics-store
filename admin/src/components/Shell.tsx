@@ -13,6 +13,7 @@ const NAV: { to: string; label: string; icon: IconName; end?: boolean }[] = [
   { to: "/categories", label: "الأقسام", icon: "categories" },
   { to: "/content", label: "المحتوى والإعلانات", icon: "content" },
   { to: "/notifications", label: "الإشعارات", icon: "bell" },
+  { to: "/assistant", label: "المساعد الذكي", icon: "sparkles" },
 ];
 
 function ThemeToggle({ compact = false }: { compact?: boolean }) {

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-import { adminUpdateOrder, deleteOrder, listOrders } from "../api";
+import { adminUpdateOrder, deleteOrder, listDeliveryCompanies, listOrders, saveDeliveryCompany, type DeliveryCompany } from "../api";
 import type { DeliveryInfo, Order, OrderStatus } from "../types";
 import { fmtDate, fmtPrice, ORDER_STATUSES, PAYMENT_METHOD_AR, PAYMENT_STATUS_AR, PIPELINE, STATUS_AR } from "../types";
 import { Icon } from "../icons";
@@ -36,6 +36,7 @@ export function Orders() {
   const [orders, setOrders] = useState<Order[] | null>(null);
   const [filter, setFilter] = useState<OrderStatus | "all">("all");
   const [open, setOpen] = useState<number | null>(null);
+  const [companies, setCompanies] = useState<DeliveryCompany[]>([]);
   const [toast, setToast] = useState<string | null>(null);
   const [err, setErr] = useState("");
 
@@ -100,6 +101,8 @@ export function Orders() {
             <OrderCard
               key={o.id}
               order={o}
+              companies={companies}
+              onSavedCompany={() => listDeliveryCompanies().then(setCompanies).catch(() => {})}
               open={open === o.id}
               onToggle={() => setOpen(open === o.id ? null : o.id)}
               onAdvance={() => advance(o)}
@@ -130,6 +133,8 @@ function OrderCard({
   onPatch,
   onDelete,
   onNote,
+  companies,
+  onSavedCompany,
 }: {
   order: Order;
   open: boolean;
@@ -138,6 +143,8 @@ function OrderCard({
   onPatch: (p: Parameters<typeof adminUpdateOrder>[1], optimistic?: Partial<Order>) => void;
   onDelete: () => void;
   onNote: (msg: string) => void;
+  companies: DeliveryCompany[];
+  onSavedCompany: () => void;
 }) {
   const ix = PIPELINE.indexOf(o.status);
   const terminal = o.status === "cancelled" || o.status === "returned";
@@ -269,6 +276,21 @@ function OrderCard({
               {/* ── delivery company handoff ── */}
               <div className="rounded-xl bg-elev/60 p-3">
                 <p className="mb-2 flex items-center gap-1.5 text-sm font-bold"><Icon name="truck" size={16} className="text-brand" /> شركة التوصيل</p>
+                {companies.length ? (
+                  <div className="mb-2 flex flex-wrap gap-1.5">
+                    {companies.map((co) => (
+                      <button
+                        key={co.id}
+                        onClick={() => setDelivery((prev) => ({ ...prev, company: co.name, company_phone: co.phone }))}
+                        className={`rounded-full px-3 py-1.5 text-[11px] font-bold transition-colors ${
+                          delivery.company === co.name ? "bg-brand text-white" : "bg-card text-dim hover:text-ink border border-line"
+                        }`}
+                      >
+                        {co.name}
+                      </button>
+                    ))}
+                  </div>
+                ) : null}
                 <div className="grid grid-cols-2 gap-2">
                   <Input placeholder="اسم الشركة" value={delivery.company ?? ""} onChange={setD("company")} className="text-xs" />
                   <Input placeholder="هاتف الشركة (واتساب)" dir="ltr" value={delivery.company_phone ?? ""} onChange={setD("company_phone")} className="text-xs" />
@@ -283,6 +305,23 @@ function OrderCard({
                   <Btn kind="neon" icon="whatsapp" className="h-9 px-3 text-xs" onClick={handoff}>
                     إرسال للشركة عبر واتساب
                   </Btn>
+                  {delivery.company && delivery.company_phone && !companies.some((co) => co.name === delivery.company) ? (
+                    <Btn
+                      kind="ghost"
+                      icon="plus"
+                      className="h-9 px-3 text-xs"
+                      onClick={() => {
+                        saveDeliveryCompany({ name: delivery.company!, phone: delivery.company_phone! })
+                          .then(() => {
+                            onSavedCompany();
+                            onNote("حُفظت الشركة — ستظهر كزر جاهز في كل الطلبات");
+                          })
+                          .catch(() => onNote("تعذر حفظ الشركة"));
+                      }}
+                    >
+                      حفظ كشركة دائمة
+                    </Btn>
+                  ) : null}
                 </div>
                 <p className="mt-1.5 text-[11px] text-dim">زر واتساب يفتح محادثة مع الشركة وفيها كل تفاصيل التوصيل جاهزة — لا كتابة يدوية</p>
               </div>

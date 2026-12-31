@@ -5,7 +5,7 @@ export type IconName =
   | "dashboard" | "orders" | "products" | "categories" | "content" | "bell"
   | "logout" | "sun" | "moon" | "search" | "plus" | "x" | "check" | "trash"
   | "phone" | "truck" | "card" | "chevronDown" | "chevronEnd" | "edit"
-  | "warning" | "trending" | "money" | "external" | "box" | "clock" | "whatsapp" | "menu";
+  | "warning" | "trending" | "money" | "external" | "box" | "clock" | "whatsapp" | "menu" | "sparkles" | "send";
 
 const PATHS: Record<IconName, React.ReactNode> = {
   dashboard: (
@@ -152,6 +152,13 @@ const PATHS: Record<IconName, React.ReactNode> = {
     />
   ),
   menu: <path d="M4 6h16M4 12h16M4 18h16" />,
+  sparkles: (
+    <>
+      <path d="M12 3v2m0 14v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M3 12h2m14 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+      <path d="m12 7 1.7 3.8L17.5 12l-3.8 1.2L12 17l-1.7-3.8L6.5 12l3.8-1.2Z" />
+    </>
+  ),
+  send: <path d="M22 2 11 13M22 2l-7 20-4-9-9-4Z" />,
 };
 
 export function Icon({ name, size = 20, className = "", strokeWidth = 2 }: { name: IconName; size?: number; className?: string; strokeWidth?: number }) {

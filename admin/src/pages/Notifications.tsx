@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-import { listPushDevices, toggleOrderAlerts, type PushDevice } from "../api";
+import { listBroadcasts, listPushDevices, logBroadcast, toggleOrderAlerts, type PushDevice } from "../api";
 import { supabase } from "../supabase";
 import { Btn, Card, Field, Input, PageTitle, Select, Spinner, Textarea } from "../ui";
 
@@ -32,13 +32,18 @@ export function Notifications() {
   const [route, setRoute] = useState("/offers");
   const [sending, setSending] = useState(false);
   const [report, setReport] = useState("");
+  const [history, setHistory] = useState<{ id: number; title: string; body: string; sent: number; failed: number; created_at: string }[]>([]);
+  const loadHistory = () => listBroadcasts().then(setHistory).catch(() => {});
 
   const load = () => {
     listPushDevices()
       .then(setTokens)
       .catch((e) => setErr(e.message));
   };
-  useEffect(load, []);
+  useEffect(() => {
+    load();
+    loadHistory();
+  }, []);
 
   if (err) return <p className="p-6 text-danger">{err}</p>;
   if (!tokens) return <Spinner />;
@@ -79,6 +84,7 @@ export function Notifications() {
         });
       }
       for (const token of dead) await supabase.from("push_tokens").delete().eq("token", token);
+      logBroadcast({ title: title.trim(), body: body.trim(), route, sent: ok, failed }).then(() => loadHistory()).catch(() => {});
       setReport(`وصل الإشعار إلى ${ok} جهاز${failed ? ` · تعذر على ${failed}` : ""}${dead.length ? ` · حُذف ${dead.length} جهاز لم يعد مثبتاً` : ""}`);
       load();
     } catch (e) {
@@ -169,6 +175,27 @@ export function Notifications() {
           {!tokens.length ? <p className="text-sm text-dim">لا أجهزة بعد — افتح التطبيق على هاتفك ووافق على الإشعارات أولاً.</p> : null}
         </div>
       </Card>
+
+      {/* ── broadcast history — what went out and how many devices it reached ── */}
+      {history.length ? (
+        <Card className="mt-6">
+          <h2 className="mb-4 text-base font-extrabold">سجل الإشعارات المرسلة</h2>
+          <div className="space-y-2">
+            {history.map((row) => (
+              <div key={row.id} className="rounded-xl bg-elev/60 px-4 py-3">
+                <div className="flex items-center justify-between gap-3">
+                  <p className="min-w-0 flex-1 truncate text-sm font-bold">{row.title}</p>
+                  <span className="shrink-0 text-[11px] text-dim">{new Date(row.created_at).toLocaleDateString("ar-IQ")}</span>
+                </div>
+                <p className="mt-0.5 line-clamp-1 text-xs text-dim">{row.body}</p>
+                <p className="mt-1 text-[11px] font-bold text-neon">
+                  وصل {row.sent} جهاز{row.failed ? ` · تعذر على ${row.failed}` : ""}
+                </p>
+              </div>
+            ))}
+          </div>
+        </Card>
+      ) : null}
     </>
   );
 }

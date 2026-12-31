@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 
-import { adminAnalytics, listOrders, type Analytics } from "../api";
+import { adminAbandonedCarts, adminAnalytics, adminProductDemand, listOrders, listProducts, type AbandonedCart, type Analytics, type ProductDemand } from "../api";
 import type { Order } from "../types";
 import { fmtDate, fmtPrice, STATUS_AR, type OrderStatus } from "../types";
 import { Badge, Card, PageTitle, Spinner, StatCard } from "../ui";
@@ -9,11 +9,18 @@ import { Badge, Card, PageTitle, Spinner, StatCard } from "../ui";
 export function Dashboard() {
   const [a, setA] = useState<Analytics | null>(null);
   const [recent, setRecent] = useState<Order[]>([]);
+  const [carts, setCarts] = useState<AbandonedCart[]>([]);
+  const [demand, setDemand] = useState<(ProductDemand & { name: string })[]>([]);
   const [err, setErr] = useState("");
 
   useEffect(() => {
     adminAnalytics().then(setA).catch((e) => setErr(e.message));
     listOrders().then((o) => setRecent(o.slice(0, 6))).catch(() => {});
+    adminAbandonedCarts().then(setCarts).catch(() => {});
+    Promise.all([adminProductDemand().catch(() => [] as ProductDemand[]), listProducts().catch(() => [])]).then(([d, prods]) => {
+      const names = new Map(prods.map((p) => [p.id, p.name]));
+      setDemand(d.map((x) => ({ ...x, name: names.get(x.product) ?? x.product })));
+    });
     const t = setInterval(() => adminAnalytics().then(setA).catch(() => {}), 60000);
     return () => clearInterval(t);
   }, []);
@@ -126,6 +133,53 @@ export function Dashboard() {
             </div>
           ) : (
             <p className="py-4 text-center text-sm text-dim">المخزون بحالة جيدة — لا منتجات قاربت على النفاد</p>
+          )}
+        </Card>
+      </div>
+
+      <div className="mt-4 grid gap-4 lg:grid-cols-2">
+        {/* ── abandoned carts — money left on the table ── */}
+        <Card>
+          <div className="mb-4 flex items-center justify-between">
+            <h2 className="text-sm font-bold text-dim">السلات المهجورة</h2>
+            {carts.length ? <span className="rounded-full bg-warn/15 px-2.5 py-0.5 text-[11px] font-extrabold text-warn">{carts.length} سلة</span> : null}
+          </div>
+          {carts.length ? (
+            <div className="space-y-1.5">
+              {carts.slice(0, 6).map((cartItem, ix) => {
+                const hours = Math.max(0, Math.round((Date.now() - new Date(cartItem.updated).getTime()) / 36e5));
+                return (
+                  <div key={ix} className="flex items-center justify-between rounded-lg bg-elev/60 px-3 py-2 text-sm">
+                    <span className="font-bold">{cartItem.items.reduce((sum, item) => sum + item.qty, 0)} منتج في السلة</span>
+                    <span className="shrink-0 text-[11px] text-dim">
+                      قبل {hours} ساعة{cartItem.notified ? " · تم التذكير ✓" : " · يُذكَّر تلقائياً"}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+          ) : (
+            <p className="py-4 text-center text-sm text-dim">لا سلات مهجورة — كل من أضاف للسلة أكمل طلبه</p>
+          )}
+          <p className="mt-3 text-[11px] leading-relaxed text-dim">النظام يرسل تذكيراً تلقائياً كل ساعة لمن ترك سلته بعد ٣ ساعات — مرة واحدة لكل سلة</p>
+        </Card>
+
+        {/* ── product demand — what customers are waiting for ── */}
+        <Card>
+          <h2 className="mb-4 text-sm font-bold text-dim">الطلب المنتظر — زبائن ضغطوا زر التنبيه</h2>
+          {demand.length ? (
+            <div className="space-y-1.5">
+              {demand.slice(0, 7).map((row) => (
+                <div key={row.product + row.kind} className="flex items-center justify-between rounded-lg bg-elev/60 px-3 py-2 text-sm">
+                  <span className="min-w-0 flex-1 truncate font-bold">{row.name}</span>
+                  <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-extrabold ${row.kind === "restock" ? "bg-danger/15 text-danger" : "bg-brand/15 text-brand"}`}>
+                    {row.count} {row.kind === "restock" ? "ينتظرون التوفر" : "ينتظرون نزول السعر"}
+                  </span>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p className="py-4 text-center text-sm text-dim">لا طلبات تنبيه مسجلة بعد — ستظهر هنا عندما يضغط الزبائن زر الجرس في التطبيق</p>
           )}
         </Card>
       </div>

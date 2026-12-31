@@ -1,6 +1,7 @@
 import { Route, Routes } from "react-router-dom";
 
 import { RequireAdmin } from "./auth";
+import { Assistant } from "./pages/Assistant";
 import { Shell } from "./components/Shell";
 import { Categories } from "./pages/Categories";
 import { Content } from "./pages/Content";
@@ -22,6 +23,7 @@ export function App() {
           <Route path="products" element={<Products />} />
           <Route path="categories" element={<Categories />} />
           <Route path="content" element={<Content />} />
+          <Route path="assistant" element={<Assistant />} />
         </Route>
       </Route>
       <Route path="*" element={<Login />} />

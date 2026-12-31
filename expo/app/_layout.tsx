@@ -75,6 +75,7 @@ function ShopStack({ colors }: { colors: (typeof palette)[keyof typeof palette] 
       <Stack.Screen name="checkout" />
       <Stack.Screen name="search" />
       <Stack.Screen name="orders" />
+      <Stack.Screen name="assistant" />
     </Stack>
   );
 }

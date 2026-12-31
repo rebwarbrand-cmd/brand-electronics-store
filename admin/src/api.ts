@@ -84,3 +84,31 @@ export type PushDevice = { token: string; platform: string; lang: string | null;
 export const listPushDevices = () =>
   must(supabase.from("push_tokens").select("token,platform,lang,last_seen,order_alerts").order("last_seen", { ascending: false })) as Promise<PushDevice[]>;
 export const toggleOrderAlerts = (token: string, enabled: boolean) => must(supabase.rpc("admin_toggle_order_alerts", { p_token: token, p_enabled: enabled }));
+
+// --- Delivery companies: saved couriers for one-tap handoff ---
+export type DeliveryCompany = { id: string; name: string; phone: string; note: string };
+export const listDeliveryCompanies = () =>
+  must(supabase.from("delivery_companies").select("*").order("created_at")) as Promise<DeliveryCompany[]>;
+export const saveDeliveryCompany = (row: Partial<DeliveryCompany> & { name: string; phone: string }) =>
+  must(supabase.from("delivery_companies").upsert(row).select().single());
+export const deleteDeliveryCompany = (id: string) => must(supabase.from("delivery_companies").delete().eq("id", id).select());
+
+// --- Abandoned carts + product demand (dashboard insights) ---
+export type AbandonedCart = { user: string; items: { id: string; qty: number }[]; updated: string; notified: string | null };
+export const adminAbandonedCarts = () => must(supabase.rpc("admin_abandoned_carts")) as Promise<AbandonedCart[]>;
+export type ProductDemand = { product: string; kind: "restock" | "price"; count: number };
+export const adminProductDemand = () => must(supabase.rpc("admin_product_demand")) as Promise<ProductDemand[]>;
+
+// --- Broadcast history ---
+export const logBroadcast = (row: { title: string; body: string; route: string; sent: number; failed: number }) =>
+  must(supabase.from("push_broadcasts").insert(row).select());
+export const listBroadcasts = () =>
+  must(supabase.from("push_broadcasts").select("*").order("created_at", { ascending: false }).limit(20)) as Promise<
+    { id: number; title: string; body: string; route: string; sent: number; failed: number; created_at: string }[]
+  >;
+
+// --- Reel comments moderation ---
+export type ReelComment = { id: number; reel_id: string; body: string; created_at: string };
+export const listRecentComments = () =>
+  must(supabase.from("reel_comments").select("id,reel_id,body,created_at").order("created_at", { ascending: false }).limit(100)) as Promise<ReelComment[]>;
+export const deleteComment = (id: number) => must(supabase.from("reel_comments").delete().eq("id", id).select());
