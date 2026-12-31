@@ -103,7 +103,7 @@ export default function ReelsScreen() {
           pagingEnabled
           snapToInterval={page}
           disableIntervalMomentum
-          decelerationRate="normal"
+          decelerationRate="fast"
           scrollEventThrottle={16}
           showsVerticalScrollIndicator={false}
           contentInsetAdjustmentBehavior="never"

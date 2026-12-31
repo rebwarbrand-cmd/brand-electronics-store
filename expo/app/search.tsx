@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Icon } from "@/components/shop/Icon";
 import { ProductGrid } from "@/components/shop/ProductGrid";
+import { ScreenHeader } from "@/components/shop/ScreenHeader";
 import { ScrollTopButton, useScrollTop } from "@/components/shop/ScrollTop";
 import { T } from "@/components/shop/T";
 import { EmptyNote } from "@/components/shop/ui";
@@ -28,6 +29,7 @@ export default function SearchScreen() {
   return (
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : "height"}>
       <View className="flex-1 bg-background" style={rtl}>
+        <ScreenHeader title={t("search.title")} />
         <ProductGrid
           listRef={st.ref}
           onScroll={st.onScroll}

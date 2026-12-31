@@ -4,6 +4,7 @@ import { FlatList, Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Icon } from "@/components/shop/Icon";
+import { ScreenHeader } from "@/components/shop/ScreenHeader";
 import { T } from "@/components/shop/T";
 import { EmptyNote, PrimaryButton, useDepth } from "@/components/shop/ui";
 import { useToast } from "@/components/ui/Toast";
@@ -23,6 +24,7 @@ export default function CartScreen() {
 
   return (
     <View className="flex-1 bg-background" style={rtl}>
+      <ScreenHeader title={t("cart.title")} />
       <FlatList
         data={lines}
         keyExtractor={(l) => l.product.id}

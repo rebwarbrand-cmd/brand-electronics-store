@@ -23,7 +23,7 @@ import { OSBridge } from "../components/os/OSBridge";
 import { ExpandHost } from "../components/ui/ExpandCard";
 import { ReduceMotionSync, useEntranceReady } from "../lib/motion";
 import { loadAppearance } from "../lib/appearance";
-import { I18nProvider, tr, useI18n } from "../lib/shop/i18n";
+import { I18nProvider, useI18n } from "../lib/shop/i18n";
 import { installDragScroll } from "../lib/webDragScroll";
 import { CatalogueProvider } from "../lib/shop/catalogue";
 import { rtl } from "../lib/shop/rtl";
@@ -83,12 +83,13 @@ function ShopStack({ colors }: { colors: (typeof palette)[keyof typeof palette] 
     >
       <Stack.Screen name="(tabs)" />
       <Stack.Screen name="product/[id]" />
-      <Stack.Screen name="category/[id]" options={{ headerShown: true, title: "" }} />
-      <Stack.Screen name="offers" options={{ headerShown: false }} />
-      <Stack.Screen name="cart" options={{ headerShown: true, title: tr("cart.title") }} />
-      <Stack.Screen name="favorites" options={{ headerShown: true, title: tr("fav.title") }} />
-      <Stack.Screen name="checkout" options={{ headerShown: true, title: tr("checkout.title") }} />
-      <Stack.Screen name="search" options={{ headerShown: true, title: tr("search.title") }} />
+      {/* Pushed screens draw their own ScreenHeader: the native bar clips the Arabic brand font and lets content slide under it. */}
+      <Stack.Screen name="category/[id]" />
+      <Stack.Screen name="offers" />
+      <Stack.Screen name="cart" />
+      <Stack.Screen name="favorites" />
+      <Stack.Screen name="checkout" />
+      <Stack.Screen name="search" />
     </Stack>
   );
 }

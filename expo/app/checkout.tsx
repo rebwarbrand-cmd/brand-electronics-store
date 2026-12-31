@@ -5,6 +5,7 @@ import { KeyboardAvoidingView, Platform, ScrollView, TextInput, type TextInputPr
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Icon } from "@/components/shop/Icon";
+import { ScreenHeader } from "@/components/shop/ScreenHeader";
 import { T } from "@/components/shop/T";
 import { EmptyNote, PrimaryButton, QuietButton } from "@/components/shop/ui";
 import { success } from "@/lib/haptics";
@@ -66,6 +67,7 @@ export default function CheckoutScreen() {
   if (placed) {
     return (
       <View className="flex-1 bg-background" style={rtl}>
+        <ScreenHeader title={t("checkout.title")} onBack={() => router.replace("/")} />
         <ScrollView contentContainerStyle={{ ...readable, paddingHorizontal: space.margin, paddingTop: space.pause, paddingBottom: insets.bottom + space.group, gap: space.group }}>
           <View className="items-center gap-item">
             <View className="h-[88px] w-[88px] items-center justify-center rounded-full bg-primary">
@@ -91,6 +93,7 @@ export default function CheckoutScreen() {
   if (!lines.length) {
     return (
       <View className="flex-1 bg-background" style={rtl}>
+        <ScreenHeader title={t("checkout.title")} />
         <EmptyNote icon="cart" title={t("cart.emptyTitle")} detail={t("checkout.emptyDetail")} action={t("common.browseProducts")} onAction={() => router.replace("/")} />
       </View>
     );
@@ -99,6 +102,7 @@ export default function CheckoutScreen() {
   return (
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : "height"}>
       <View className="flex-1 bg-background" style={rtl}>
+        <ScreenHeader title={t("checkout.title")} />
         <ScrollView
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}

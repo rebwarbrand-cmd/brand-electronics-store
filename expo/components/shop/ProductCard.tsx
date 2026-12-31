@@ -92,10 +92,24 @@ export function ProductCard({ product, width }: { product: Product; width: numbe
           tick();
           toggleFavorite(product.id);
         }}
-        className="absolute h-[44px] w-[44px] items-center justify-center active:opacity-60"
-        style={{ top: space.stack, end: space.stack }}
+        className="absolute h-[44px] w-[44px] items-start justify-start active:opacity-60"
+        style={{ top: 0, end: 0 }}
       >
-        <Icon name={favorite ? "heart.fill" : "heart"} size={22} color={favorite ? c.destructive : c.mutedForeground} />
+        {/* The chip hugs the card's corner edge so it reads as part of the card, not a sticker floating on the photo. */}
+        <View
+          className="h-[32px] w-[32px] items-center justify-center rounded-full border border-border/70 bg-card"
+          style={{
+            marginTop: space.inline,
+            marginEnd: space.inline,
+            shadowColor: "#000",
+            shadowOpacity: 0.18,
+            shadowRadius: 6,
+            shadowOffset: { width: 0, height: 2 },
+            elevation: 3,
+          }}
+        >
+          <Icon name={favorite ? "heart.fill" : "heart"} size={17} color={favorite ? c.destructive : c.mutedForeground} />
+        </View>
       </Pressable>
     </View>
   );
