@@ -18,6 +18,7 @@ const empty = (cats: Category[]): Product => ({
   summary: "",
   specs: [],
   sort: 99,
+  stock: null,
 });
 
 export function Products() {
@@ -88,6 +89,13 @@ export function Products() {
                   {fmtPrice(p.price)}
                   {p.old_price ? <span className="ms-2 text-xs font-normal text-dim line-through">{fmtPrice(p.old_price)}</span> : null}
                 </p>
+                <div className="mt-1.5">
+                  <StockControl
+                    product={p}
+                    onError={() => setToast("فشل تحديث المخزون")}
+                    onChanged={(stock) => setProducts((prev) => prev?.map((x) => (x.id === p.id ? { ...x, stock } : x)) ?? prev)}
+                  />
+                </div>
                 <div className="mt-2 flex items-center gap-2">
                   {p.old_price ? <Badge tone="neon">عرض −{Math.round(((p.old_price - p.price) / p.old_price) * 100)}%</Badge> : null}
                   <button onClick={() => setEditing(p)} className="ms-auto rounded-lg bg-elev px-3 py-1.5 text-xs font-bold hover:bg-line">
@@ -157,6 +165,16 @@ function ProductForm({ p, cats, onCancel, onSave }: { p: Product; cats: Category
         <Field label="الترتيب (الأصغر أولاً)">
           <Input type="number" dir="ltr" className="text-left" value={f.sort} onChange={(e) => set("sort", Number(e.target.value))} />
         </Field>
+        <Field label="المخزون — عدد القطع (اتركه فارغاً بلا تتبع)" hint="ينقص تلقائياً مع كل طلب، وعند الصفر يظهر نفدت الكمية">
+          <Input
+            type="number"
+            min={0}
+            dir="ltr"
+            className="text-left"
+            value={f.stock ?? ""}
+            onChange={(e) => set("stock", e.target.value === "" ? null : Math.max(0, Number(e.target.value)))}
+          />
+        </Field>
         <div className="sm:col-span-2">
           <ImageField label="صورة المنتج" value={f.image_url ?? ""} onChange={(u) => set("image_url", u || null)} />
         </div>
@@ -189,5 +207,47 @@ function ProductForm({ p, cats, onCancel, onSave }: { p: Product; cats: Category
         </Btn>
       </div>
     </Modal>
+  );
+}
+
+/** Inline inventory stepper — the stock the app sells against, live on the product card. */
+function StockControl({ product: p, onChanged, onError }: { product: Product; onChanged: (stock: number | null) => void; onError: () => void }) {
+  const [busy, setBusy] = useState(false);
+
+  const write = (stock: number | null) => {
+    if (busy) return;
+    setBusy(true);
+    upsertRow("products", { id: p.id, stock })
+      .then(() => onChanged(stock))
+      .catch(onError)
+      .finally(() => setBusy(false));
+  };
+
+  if (p.stock == null) {
+    return (
+      <button onClick={() => write(10)} className="rounded-lg bg-elev px-2.5 py-1 text-[11px] font-bold text-dim hover:bg-line" title="المخزون غير مُتتبع — اضغط للبدء بعشر قطع">
+        المخزون: غير مُتتبع · ابدأ التتبع
+      </button>
+    );
+  }
+
+  return (
+    <div className="flex items-center gap-1.5">
+      <span className="text-[11px] text-dim">المخزون:</span>
+      <button onClick={() => write(Math.max(0, p.stock! - 1))} disabled={busy} className="grid h-6 w-6 place-items-center rounded-md bg-elev text-sm font-bold hover:bg-line disabled:opacity-40">
+        −
+      </button>
+      <span className={`min-w-7 text-center text-sm font-extrabold ${p.stock === 0 ? "text-danger" : p.stock <= 5 ? "text-warn" : "text-ink"}`} dir="ltr">
+        {p.stock}
+      </span>
+      <button onClick={() => write(p.stock! + 1)} disabled={busy} className="grid h-6 w-6 place-items-center rounded-md bg-elev text-sm font-bold hover:bg-line disabled:opacity-40">
+        ＋
+      </button>
+      {p.stock === 0 ? <span className="rounded-full bg-danger/15 px-2 py-0.5 text-[10px] font-bold text-danger">نفدت الكمية</span> : null}
+      {p.stock > 0 && p.stock <= 5 ? <span className="rounded-full bg-warn/15 px-2 py-0.5 text-[10px] font-bold text-warn">كمية قليلة</span> : null}
+      <button onClick={() => write(null)} className="ms-1 text-[10px] text-dim hover:underline" title="إيقاف تتبع المخزون (يصبح متاحاً دائماً)">
+        بلا تتبع
+      </button>
+    </div>
   );
 }

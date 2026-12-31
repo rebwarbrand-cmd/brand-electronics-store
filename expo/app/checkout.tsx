@@ -1,13 +1,14 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { router } from "expo-router";
 import { useEffect, useRef, useState } from "react";
-import { KeyboardAvoidingView, Platform, ScrollView, TextInput, type TextInputProps, View } from "react-native";
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, TextInput, type TextInputProps, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Icon } from "@/components/shop/Icon";
 import { ScreenHeader } from "@/components/shop/ScreenHeader";
 import { T } from "@/components/shop/T";
 import { EmptyNote, PrimaryButton, QuietButton } from "@/components/shop/ui";
+import { useToast } from "@/components/ui/Toast";
 import { success } from "@/lib/haptics";
 import { readable } from "@/lib/layout";
 import { submitOrder } from "@/lib/shop/api";
@@ -26,9 +27,12 @@ export default function CheckoutScreen() {
   const c = useThemeColors();
   const { lines, total, count, clear } = useShop();
   const { t } = useI18n();
+  const toast = useToast();
   const [customer, setCustomer] = useState<Customer>(() => ({ ...emptyCustomer, city: tr("brand.city") }));
   const [errors, setErrors] = useState<CustomerErrors>({});
   const [placed, setPlaced] = useState<Placed | null>(null);
+  // FIB rides along in the order payload from day one; the option unlocks when the merchant keys land.
+  const [payment, setPayment] = useState<"cod" | "fib">("cod");
 
   // Start from last time's details.
   useEffect(() => {
@@ -60,7 +64,17 @@ export default function CheckoutScreen() {
     );
     setSending(true);
     // The store receives the order on the backend; without it the order is still recorded on this device.
-    const sent = await submitOrder(order).catch(() => false);
+    // The one rejection that must stop the sale is the shelf itself saying the stock is gone.
+    let sent = false;
+    try {
+      sent = await submitOrder(order, payment);
+    } catch (e) {
+      if (e instanceof Error && e.message.includes("out_of_stock")) {
+        setSending(false);
+        toast.show({ message: t("checkout.outOfStock"), symbol: "exclamationmark.triangle" });
+        return;
+      }
+    }
     AsyncStorage.setItem(KEY, JSON.stringify(customer)).catch(() => {});
     success();
     clear();
@@ -153,6 +167,35 @@ export default function CheckoutScreen() {
               <SummaryRow label={t("checkout.totalLine", { n: count })} value={formatPrice(total)} strong last />
             </View>
             <T className="text-[13px] leading-[20px] text-muted-foreground">{t("checkout.codNote")}</T>
+          </View>
+
+          <View className="gap-item">
+            <T w="d" className="text-[20px] leading-[32px]">
+              {t("checkout.payment")}
+            </T>
+            <Pressable
+              accessibilityRole="radio"
+              accessibilityState={{ selected: payment === "cod" }}
+              onPress={() => setPayment("cod")}
+              className={`min-h-[56px] flex-row items-center gap-item rounded-control border px-inset ${payment === "cod" ? "border-primary bg-primary/8 dark:border-neon dark:bg-neon/10" : "border-border bg-card"}`}
+            >
+              <Icon name="banknote" size={24} color={payment === "cod" ? c.primary : c.mutedForeground} />
+              <T w="b" className="flex-1 text-[15px] leading-[24px]">
+                {t("checkout.payCod")}
+              </T>
+              {payment === "cod" ? <Icon name="checkmark.circle" size={22} color={c.primary} /> : null}
+            </Pressable>
+            {/* FIB: the flow exists end-to-end (method rides in the order, admin sees it); the merchant
+                keys are the missing piece — until they arrive the option stays visible but asleep. */}
+            <View className="min-h-[56px] flex-row items-center gap-item rounded-control border border-border bg-card px-inset opacity-55">
+              <Icon name="creditcard" size={24} color={c.mutedForeground} />
+              <View className="flex-1">
+                <T w="b" className="text-[15px] leading-[22px]">
+                  {t("checkout.payFib")}
+                </T>
+                <T className="text-[12px] leading-[18px] text-muted-foreground">{t("checkout.payFibNote")}</T>
+              </View>
+            </View>
           </View>
         </ScrollView>
 

@@ -67,6 +67,26 @@ if (command === "capabilities") {
     }),
   });
   console.log("PUSH_NOTIFICATIONS enabled");
+} else if (command === "enable-capability") {
+  const type = process.argv[3];
+  if (!type) { console.error("usage: node asc-api.mjs enable-capability <TYPE>"); process.exit(1); }
+  const bundle = await bundleId();
+  const caps = await api("/bundleIds/" + bundle.id + "/bundleIdCapabilities");
+  if (caps.data.some((c) => c.attributes.capabilityType === type)) {
+    console.log(type + " already enabled");
+    process.exit(0);
+  }
+  await api("/bundleIdCapabilities", {
+    method: "POST",
+    body: JSON.stringify({
+      data: {
+        type: "bundleIdCapabilities",
+        attributes: { capabilityType: type, settings: [] },
+        relationships: { bundleId: { data: { type: "bundleIds", id: bundle.id } } },
+      },
+    }),
+  });
+  console.log(type + " enabled");
 } else if (command === "renew-profile") {
   // Recreates the App Store distribution profile so it picks up newly enabled capabilities,
   // then writes it over the local credentials copy EAS builds sign with.
@@ -100,6 +120,6 @@ if (command === "capabilities") {
   writeFileSync(out, Buffer.from(content, "base64"));
   console.log(`profile written to ${out}`);
 } else {
-  console.error("usage: node asc-api.mjs <capabilities|enable-push|renew-profile>");
+  console.error("usage: node asc-api.mjs <capabilities|enable-push|enable-capability TYPE|renew-profile>");
   process.exit(1);
 }

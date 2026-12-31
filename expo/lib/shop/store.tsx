@@ -56,6 +56,21 @@ export function ShopProvider({ children }: { children: ReactNode }) {
     AsyncStorage.setItem(KEY, JSON.stringify({ cart, favorites, reelLikes } satisfies Saved)).catch(() => {});
   }, [cart, favorites, reelLikes]);
 
+  // Mirror the cart to the account (debounced) so the store can remind about abandoned carts.
+  // Skipped while the cart is empty or unchanged — sync_cart deletes the server row on empty.
+  const syncTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => {
+    if (!loaded.current) return;
+    if (syncTimer.current) clearTimeout(syncTimer.current);
+    syncTimer.current = setTimeout(() => {
+      const items = Object.entries(cart).map(([id, qty]) => ({ id, qty }));
+      void import("./orders").then(({ syncCartToCloud }) => syncCartToCloud(items));
+    }, 4000);
+    return () => {
+      if (syncTimer.current) clearTimeout(syncTimer.current);
+    };
+  }, [cart]);
+
   const setQty = useCallback((id: string, qty: number) => {
     setCart((prev) => {
       const next = { ...prev };

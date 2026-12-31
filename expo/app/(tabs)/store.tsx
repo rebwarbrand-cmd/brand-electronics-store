@@ -80,6 +80,19 @@ export default function AccountScreen() {
         <View className="gap-inset px-margin" style={[readable, { marginTop: -44 }]}>
           <MyList />
           <View className="rounded-card bg-card" style={depth}>
+            <Pressable accessibilityRole="link" onPress={() => router.push("/orders")}
+              className="flex-row items-center gap-item p-inset active:opacity-70">
+              <View className="h-[44px] w-[44px] items-center justify-center rounded-full" style={{ backgroundColor: "#e5edff" }}>
+                <Icon name="doc.text" size={23} color="#2c4f9e" />
+              </View>
+              <View className="flex-1">
+                <T w="b" className="text-[16px] leading-[26px]">{t("orders.entry")}</T>
+                <T numberOfLines={1} className="text-[13px] leading-[20px] text-muted-foreground">{t("orders.entryNote")}</T>
+              </View>
+              <Icon name={isRtl ? "chevron.left" : "chevron.right"} size={18} color="#9aa5b1" />
+            </Pressable>
+          </View>
+          <View className="rounded-card bg-card" style={depth}>
             <Pressable accessibilityRole="button" accessibilityState={{ expanded: editing }} onPress={() => setEditing(!editing)}
               className="flex-row items-center gap-item p-inset active:opacity-70">
               <View className="h-[44px] w-[44px] items-center justify-center rounded-full bg-secondary">

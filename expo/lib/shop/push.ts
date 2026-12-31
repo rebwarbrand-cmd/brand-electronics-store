@@ -37,7 +37,26 @@ export async function registerForPush(): Promise<void> {
   }
 }
 
-const KNOWN = /^\/(offers|reels|cart|favorites|search|category\/[\w-]+|product\/[\w-]+)?$/;
+const KNOWN = /^\/(orders|offers|reels|cart|favorites|search|category\/[\w-]+|product\/[\w-]+)?$/;
+
+/** Where each notification payload lands. Broadcasts carry `route`; database automation carries `kind`. */
+function routeFor(data: Record<string, unknown> | undefined): string | null {
+  if (!data) return null;
+  if (typeof data.route === "string" && KNOWN.test(data.route)) return data.route;
+  const product = typeof data.product === "string" && /^[\w-]+$/.test(data.product) ? data.product : null;
+  switch (data.kind) {
+    case "order_status":
+    case "new_order":
+      return "/orders";
+    case "restock":
+    case "price_drop":
+      return product ? `/product/${product}` : null;
+    case "cart_reminder":
+      return "/cart";
+    default:
+      return null;
+  }
+}
 
 /**
  * Opens the route a notification names. Taps arriving before navigation is ready are replayed
@@ -48,8 +67,9 @@ export function usePushRouting() {
   useEffect(() => {
     if (!native) return;
     let opening = false;
-    const open = (route: unknown) => {
-      if (opening || typeof route !== "string" || !KNOWN.test(route)) return;
+    const open = (data: Record<string, unknown> | undefined) => {
+      const route = routeFor(data);
+      if (opening || !route) return;
       opening = true;
       router.push(route as never);
       setTimeout(() => {
@@ -57,10 +77,10 @@ export function usePushRouting() {
       }, 800);
     };
     Notifications.getLastNotificationResponseAsync().then((response) => {
-      open(response?.notification.request.content.data?.route);
+      open(response?.notification.request.content.data as Record<string, unknown> | undefined);
     });
     const sub = Notifications.addNotificationResponseReceivedListener((response) => {
-      open(response.notification.request.content.data?.route);
+      open(response.notification.request.content.data as Record<string, unknown> | undefined);
     });
     return () => sub.remove();
   }, []);

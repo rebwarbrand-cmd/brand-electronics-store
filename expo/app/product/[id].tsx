@@ -1,6 +1,7 @@
 import { Image } from "expo-image";
 import { router, useLocalSearchParams } from "expo-router";
-import { Linking, Pressable, ScrollView, View } from "react-native";
+import { useState } from "react";
+import { Linking, Platform, Pressable, ScrollView, Share, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Icon } from "@/components/shop/Icon";
@@ -8,7 +9,7 @@ import { useAddToCart } from "@/components/shop/ProductCard";
 import { ScrollTopButton, type ScrollViewRef, useScrollTop } from "@/components/shop/ScrollTop";
 import { T } from "@/components/shop/T";
 import { EmptyNote, PrimaryButton } from "@/components/shop/ui";
-import { useToastClearance } from "@/components/ui/Toast";
+import { useToast, useToastClearance } from "@/components/ui/Toast";
 import { ZoomTarget } from "@/components/ui/ZoomLink";
 import { tick } from "@/lib/haptics";
 import { readable } from "@/lib/layout";
@@ -16,9 +17,15 @@ import { store } from "@/lib/shop/brand";
 import { useShopData } from "@/lib/shop/catalogue";
 import { discountPercent, formatPrice, whatsappAskUrl } from "@/lib/shop/format";
 import { useI18n } from "@/lib/shop/i18n";
+import { setProductAlert } from "@/lib/shop/orders";
 import { rtl } from "@/lib/shop/rtl";
 import { useShop } from "@/lib/shop/store";
 import { space, useThemeColors } from "@/lib/theme";
+
+const SITE = "https://brand-electronic.pages.dev";
+
+// The phone's type check has no DOM types; the web branch uses these when they exist.
+declare const navigator: { share?: (data: { title?: string; text?: string; url?: string }) => Promise<void>; clipboard?: { writeText(text: string): Promise<void> } };
 
 const BAR = 52 + space.item * 2;
 
@@ -32,6 +39,8 @@ export default function ProductScreen() {
   const addToCart = useAddToCart();
   const { t } = useI18n();
   const st = useScrollTop<ScrollViewRef>();
+  const toast = useToast();
+  const [alertSet, setAlertSet] = useState(false);
   useToastClearance(BAR);
 
   if (!product) {
@@ -45,6 +54,33 @@ export default function ProductScreen() {
   const off = discountPercent(product.price, product.oldPrice);
   const favorite = isFavorite(product.id);
   const inCart = qtyOf(product.id);
+  // null stock = untracked (always sellable); 0 = sold out; low numbers nudge urgency.
+  const stock = product.stock ?? null;
+  const soldOut = stock !== null && stock <= 0;
+  const low = stock !== null && stock > 0 && stock <= 5;
+
+  const shareProduct = () => {
+    tick();
+    const link = `${SITE}/product/${product.id}`;
+    const message = `${t("share.message", { name: product.name, price: formatPrice(product.price) })}\n${link}`;
+    if (Platform.OS === "web") {
+      // The web Share API is patchy in desktop browsers; the clipboard is the reliable path there.
+      const navShare = typeof navigator !== "undefined" && navigator.share ? navigator.share({ title: product.name, text: message, url: link }) : null;
+      if (navShare) navShare.catch(() => {});
+      else if (typeof navigator !== "undefined" && navigator.clipboard) {
+        navigator.clipboard.writeText(link).then(() => toast.show({ message: t("share.copied"), symbol: "checkmark.circle" })).catch(() => {});
+      }
+      return;
+    }
+    Share.share({ message }).catch(() => {});
+  };
+
+  const notifyMe = () => {
+    tick();
+    setProductAlert(product.id, soldOut ? "restock" : "price", true);
+    setAlertSet(true);
+    toast.show({ message: t("stock.subscribed"), symbol: "bell" });
+  };
 
   return (
     <View className="flex-1 bg-background" style={rtl}>
@@ -86,6 +122,14 @@ export default function ProductScreen() {
               <T className="text-muted-foreground" style={{ textDecorationLine: "line-through" }}>
                 {formatPrice(product.oldPrice)}
               </T>
+            ) : null}
+            {stock !== null ? (
+              <View className="flex-row items-center gap-item">
+                <Icon name={soldOut ? "xmark.circle" : "checkmark.circle"} size={16} color={soldOut ? c.destructive : low ? "#c2620a" : c.primary} />
+                <T w="m" className="text-[13px] leading-[20px]" style={{ color: soldOut ? c.destructive : low ? "#c2620a" : c.primary }}>
+                  {soldOut ? t("stock.out") : low ? t("stock.left", { n: stock }) : t("stock.available")}
+                </T>
+              </View>
             ) : null}
           </View>
 
@@ -132,6 +176,19 @@ export default function ProductScreen() {
               {t("product.ask")}
             </T>
           </Pressable>
+
+          {stock !== null && (soldOut || product.oldPrice) && !alertSet ? (
+            <Pressable
+              accessibilityRole="button"
+              onPress={notifyMe}
+              className="min-h-[52px] flex-row items-center justify-center gap-stack rounded-control border border-primary/40 px-inset active:opacity-70"
+            >
+              <Icon name="bell" size={20} color={c.primary} />
+              <T w="b" className="text-[15px] leading-[24px] text-primary dark:text-neon">
+                {soldOut ? t("stock.notifyMe") : t("stock.notifyPrice")}
+              </T>
+            </Pressable>
+          ) : null}
         </View>
       </ScrollView>
       <ScrollTopButton show={st.show} onPress={st.top} bottom={insets.bottom + BAR + 16} />
@@ -150,11 +207,21 @@ export default function ProductScreen() {
           >
             <Icon name={favorite ? "heart.fill" : "heart"} size={24} color={favorite ? c.destructive : c.foreground} />
           </Pressable>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t("share.product")}
+            onPress={shareProduct}
+            className="h-[52px] w-[52px] items-center justify-center rounded-control bg-secondary active:opacity-70"
+          >
+            <Icon name="square.and.arrow.up" size={22} color={c.foreground} />
+          </Pressable>
           <PrimaryButton
-            label={inCart ? t("product.addMore", { n: inCart }) : t("common.addToCart")}
+            label={soldOut ? t("stock.out") : inCart ? t("product.addMore", { n: inCart }) : t("common.addToCart")}
             icon="cart"
-            onPress={() => addToCart(product)}
-            className="flex-1"
+            onPress={() => {
+              if (!soldOut) addToCart(product);
+            }}
+            className={`flex-1 ${soldOut ? "opacity-40" : ""}`}
           />
         </View>
       </View>

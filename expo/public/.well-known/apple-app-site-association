@@ -1,0 +1,11 @@
+{
+  "applinks": {
+    "apps": [],
+    "details": [
+      {
+        "appID": "4UGK5N3DRX.com.brandelectronic.app",
+        "paths": ["*", "/"]
+      }
+    ]
+  }
+}

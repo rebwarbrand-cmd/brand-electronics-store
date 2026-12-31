@@ -21,6 +21,7 @@ import { ReduceMotionSync, useEntranceReady } from "../lib/motion";
 import { loadAppearance } from "../lib/appearance";
 import { I18nProvider, useI18n } from "../lib/shop/i18n";
 import { registerForPush, usePushRouting } from "../lib/shop/push";
+import { warmIdentity } from "../lib/shop/identity";
 import { installDragScroll } from "../lib/webDragScroll";
 import { CatalogueProvider } from "../lib/shop/catalogue";
 import { rtl } from "../lib/shop/rtl";
@@ -41,6 +42,8 @@ export const unstable_settings = { anchor: "(tabs)" };
 function PushBridge() {
   usePushRouting();
   useLayoutEffect(() => {
+    // The automatic account signs in first so the token lands linked to it.
+    warmIdentity();
     registerForPush();
   }, []);
   return null;
@@ -71,6 +74,7 @@ function ShopStack({ colors }: { colors: (typeof palette)[keyof typeof palette] 
       <Stack.Screen name="favorites" />
       <Stack.Screen name="checkout" />
       <Stack.Screen name="search" />
+      <Stack.Screen name="orders" />
     </Stack>
   );
 }

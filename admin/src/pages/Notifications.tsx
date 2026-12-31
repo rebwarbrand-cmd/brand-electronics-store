@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
 
+import { listPushDevices, toggleOrderAlerts, type PushDevice } from "../api";
 import { supabase } from "../supabase";
 import { Btn, Card, Field, Input, PageTitle, Select, Spinner, Textarea } from "../ui";
 
-type PushToken = { token: string; platform: string; lang: string | null; last_seen: string };
+type PushToken = PushDevice;
 
 const ROUTES = [
   { value: "/", label: "الرئيسية" },
@@ -33,14 +34,9 @@ export function Notifications() {
   const [report, setReport] = useState("");
 
   const load = () => {
-    supabase
-      .from("push_tokens")
-      .select("token,platform,lang,last_seen")
-      .order("last_seen", { ascending: false })
-      .then(({ data, error }) => {
-        if (error) setErr(error.message);
-        else setTokens((data ?? []) as PushToken[]);
-      });
+    listPushDevices()
+      .then(setTokens)
+      .catch((e) => setErr(e.message));
   };
   useEffect(load, []);
 
@@ -137,6 +133,41 @@ export function Notifications() {
             لا أجهزة مسجلة بعد — تظهر الأجهزة هنا بعد أن يفتح الزبائن النسخة الجديدة من التطبيق ويوافقون على الإشعارات.
           </p>
         ) : null}
+      </Card>
+
+      {/* ── instant new-order alerts: the owner's devices hear every order the moment it lands ── */}
+      <Card className="mt-6">
+        <h2 className="mb-1 text-base font-extrabold">تنبيه الطلبات الجديدة الفوري</h2>
+        <p className="mb-4 text-sm text-dim">
+          فعّل أجهزتك هنا — يصلها إشعار لحظي بكل طلب جديد فور وصوله، بلا حاجة لفتح اللوحة. الجهاز يظهر بعد فتح التطبيق والموافقة على الإشعارات.
+        </p>
+        <div className="space-y-2">
+          {tokens.map((t) => (
+            <label key={t.token} className="flex cursor-pointer items-center justify-between gap-3 rounded-xl bg-elev/60 px-4 py-3">
+              <div className="min-w-0">
+                <p className="truncate text-sm font-bold" dir="ltr">
+                  {t.token.slice(0, 34)}…
+                </p>
+                <p className="text-xs text-dim">
+                  {t.platform === "ios" ? "آيفون" : t.platform === "android" ? "أندرويد" : "ويب"} · آخر نشاط {new Date(t.last_seen).toLocaleDateString("ar-IQ")}
+                </p>
+              </div>
+              <input
+                type="checkbox"
+                checked={t.order_alerts}
+                onChange={(e) => {
+                  const on = e.target.checked;
+                  setTokens((prev) => prev?.map((x) => (x.token === t.token ? { ...x, order_alerts: on } : x)) ?? prev);
+                  toggleOrderAlerts(t.token, on).catch(() => {
+                    setTokens((prev) => prev?.map((x) => (x.token === t.token ? { ...x, order_alerts: !on } : x)) ?? prev);
+                  });
+                }}
+                className="h-5 w-5 shrink-0 accent-neon"
+              />
+            </label>
+          ))}
+          {!tokens.length ? <p className="text-sm text-dim">لا أجهزة بعد — افتح التطبيق على هاتفك ووافق على الإشعارات أولاً.</p> : null}
+        </div>
       </Card>
     </>
   );

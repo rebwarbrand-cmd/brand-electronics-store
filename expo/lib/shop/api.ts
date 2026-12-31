@@ -89,6 +89,7 @@ function toProduct(row: ProductRow): Product {
     image: image(row.image_url, row.id, staticProducts),
     summary: row.summary,
     specs: row.specs ?? [],
+    stock: row.stock ?? null,
   };
 }
 
@@ -150,32 +151,32 @@ export async function fetchCatalogue(): Promise<CatalogueData | null> {
 export type PlacedOrder = ReturnType<typeof buildDeliveryOrder>;
 
 /**
- * Sends a confirmed order to the store; false keeps the order when the backend is off.
- * The validated RPC is the path going forward — it rate-limits floods and collapses retries
- * of the same checkout into one row; the direct insert stays as a fallback until the policy
- * that allows it is dropped (see server/supabase/order-security.sql).
+ * Sends a confirmed order to the store. Signed with the visitor's token when there is one,
+ * so the hardened RPC pins the order to their automatic account and "طلباتي" can show it.
+ * Throws when the server rejects it — the checkout keeps the cart so nothing is lost.
  */
-export async function submitOrder(order: PlacedOrder): Promise<boolean> {
+export async function submitOrder(order: PlacedOrder, paymentMethod: "cod" | "fib" = "cod"): Promise<boolean> {
   if (!backendConfigured) return false;
-  try {
-    await rest("rpc/place_order", {
-      method: "POST",
-      body: JSON.stringify({
-        p_customer: order.customer,
-        p_items: order.items,
-        p_amount: order.amountToCollect,
-        p_currency: order.currency,
-        p_client_ref: order.clientRef,
-      }),
-    });
-    return true;
-  } catch {
-    // The RPC is missing until order-security.sql runs, or the order tripped a validation/rate limit.
-  }
-  await rest("orders", {
+  const { authHeaders } = await import("./identity");
+  const headers = await authHeaders();
+  const res = await fetch(`${url}/rest/v1/rpc/place_order`, {
     method: "POST",
-    body: JSON.stringify({ customer: order.customer, items: order.items, amount: order.amountToCollect, currency: order.currency }),
+    headers,
+    body: JSON.stringify({
+      p_customer: order.customer,
+      p_items: order.items,
+      p_amount: order.amountToCollect,
+      p_currency: order.currency,
+      p_client_ref: order.clientRef,
+      p_payment: { method: paymentMethod },
+    }),
   });
+  if (!res.ok) {
+    // Stock and validation rejections carry the reason — the checkout needs it to decide
+    // between "keep the cart and show why" and the offline-tolerant local placement.
+    const body = await res.text().catch(() => "");
+    throw new Error(`order rejected: ${res.status} ${body}`);
+  }
   return true;
 }
 
@@ -187,8 +188,12 @@ export async function submitOrder(order: PlacedOrder): Promise<boolean> {
 /** Registers (or refreshes) this phone's Expo push token so the store can broadcast offers. */
 export async function registerPushToken(token: string, platform: string, lang: string): Promise<void> {
   if (!backendConfigured) return;
-  await rest("rpc/register_push_token", {
+  // With the visitor token the row links to their account, so order-status pushes can find them.
+  const { authHeaders } = await import("./identity");
+  const headers = await authHeaders();
+  await fetch(`${url}/rest/v1/rpc/register_push_token`, {
     method: "POST",
+    headers,
     body: JSON.stringify({ p_token: token, p_platform: platform, p_lang: lang }),
   });
 }

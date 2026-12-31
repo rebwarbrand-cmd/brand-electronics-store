@@ -14,6 +14,8 @@ export type Product = {
   image: ImageSourcePropType;
   summary: string;
   specs: readonly { label: string; value: string }[];
+  /** null/undefined = untracked (always sellable); 0 = sold out. */
+  stock?: number | null;
 };
 
 export type Banner = { id: string; title: string; detail: string; cta: string; image: ImageSourcePropType; href: string };

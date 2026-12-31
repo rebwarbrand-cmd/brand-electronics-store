@@ -6,7 +6,7 @@
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
-    "scheme": "p01c5fa952a5549a7a64cbf5788ea8e70",
+    "scheme": "brandelectronic",
     "platforms": [
       "ios",
       "android",
@@ -16,6 +16,9 @@
       "supportsTablet": false,
       "requireFullScreen": true,
       "bundleIdentifier": "com.brandelectronic.app",
+      "associatedDomains": [
+        "applinks:brand-electronic.pages.dev"
+      ],
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false
       }
@@ -35,7 +38,18 @@
       "expo-font"
     ],
     "android": {
-      "package": "app.p01c5fa952a5549a7a64cbf5788ea8e70"
+      "package": "app.p01c5fa952a5549a7a64cbf5788ea8e70",
+      "intentFilters": [
+        {
+          "action": "VIEW",
+          "autoVerify": true,
+          "data": [
+            { "scheme": "https", "host": "brand-electronic.pages.dev", "pathPrefix": "/product" },
+            { "scheme": "brandelectronic" }
+          ],
+          "category": ["BROWSABLE", "DEFAULT"]
+        }
+      ]
     },
     "extra": {
       "router": {

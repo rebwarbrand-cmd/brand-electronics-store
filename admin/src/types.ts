@@ -14,6 +14,7 @@ export type Product = {
   summary: string;
   specs: Spec[];
   sort: number;
+  stock: number | null;
 };
 
 export type Banner = {
@@ -48,8 +49,16 @@ export type Ad = {
   sort: number;
 };
 
-export const ORDER_STATUSES = ["new", "confirmed", "done", "cancelled"] as const;
+// The delivery pipeline in order; done/returned are end states outside the forward flow.
+export const ORDER_STATUSES = ["new", "confirmed", "preparing", "shipped", "out_for_delivery", "delivered", "done", "cancelled", "returned"] as const;
 export type OrderStatus = (typeof ORDER_STATUSES)[number];
+
+// The forward pipeline the buyer watches — terminal states render separately.
+export const PIPELINE: OrderStatus[] = ["new", "confirmed", "preparing", "shipped", "out_for_delivery", "delivered"];
+
+export type OrderEvent = { status: string; at: string; note: string };
+export type DeliveryInfo = { company?: string; company_phone?: string; driver?: string; driver_phone?: string; ref?: string; note?: string };
+export type PaymentInfo = { method: "cod" | "fib"; status: "unpaid" | "pending" | "paid" | "failed" };
 
 export type Order = {
   id: number;
@@ -59,13 +68,34 @@ export type Order = {
   currency: string;
   status: OrderStatus;
   created_at: string;
+  status_history: OrderEvent[];
+  delivery: DeliveryInfo;
+  payment: PaymentInfo;
+  user_id: string | null;
 };
 
 export const STATUS_AR: Record<OrderStatus, string> = {
   new: "جديد",
-  confirmed: "مؤكد",
-  done: "تم التوصيل",
+  confirmed: "تم التأكيد",
+  preparing: "قيد التجهيز",
+  shipped: "مع شركة التوصيل",
+  out_for_delivery: "في الطريق",
+  delivered: "تم التسليم",
+  done: "مكتمل",
   cancelled: "ملغي",
+  returned: "مرجع",
+};
+
+export const PAYMENT_STATUS_AR: Record<PaymentInfo["status"], string> = {
+  unpaid: "غير مدفوع",
+  pending: "بانتظار الدفع",
+  paid: "مدفوع",
+  failed: "فشل الدفع",
+};
+
+export const PAYMENT_METHOD_AR: Record<PaymentInfo["method"], string> = {
+  cod: "عند الاستلام",
+  fib: "FIB",
 };
 
 export const AD_KIND_AR: Record<AdKind, string> = {
