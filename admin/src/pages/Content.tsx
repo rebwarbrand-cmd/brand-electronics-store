@@ -62,11 +62,11 @@ export function Content() {
 
   return (
     <>
-      <PageTitle title="المحتوى والإعلانات" hint="ما يراه الزبائن: بانرات، ريلز، وإعلانات الصفحة الرئيسية" action={<Btn onClick={addNew}>＋ إضافة</Btn>} />
+      <PageTitle title="المحتوى والإعلانات" hint="ما يراه الزبائن: بانرات، ريلز، وإعلانات الصفحة الرئيسية" action={<Btn icon="plus" onClick={addNew}>إضافة</Btn>} />
 
-      <div className="mb-5 flex gap-2">
+      <div className="mb-5 inline-flex gap-1 rounded-2xl bg-elev p-1">
         {TABS.map((t) => (
-          <button key={t.id} onClick={() => setTab(t.id)} className={`h-10 rounded-xl px-4 text-sm font-bold ${tab === t.id ? "bg-brand text-white" : "bg-elev text-dim hover:text-ink"}`}>
+          <button key={t.id} onClick={() => setTab(t.id)} className={`h-9 rounded-xl px-4 text-sm font-bold transition-all ${tab === t.id ? "bg-card text-ink shadow-sm" : "text-dim hover:text-ink"}`}>
             {t.label}
           </button>
         ))}

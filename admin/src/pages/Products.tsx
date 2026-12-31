@@ -5,6 +5,7 @@ import { ImageField } from "../components/ImageField";
 import { Modal } from "../components/Modal";
 import type { Category, Product, Spec } from "../types";
 import { fmtPrice } from "../types";
+import { Icon } from "../icons";
 import { Badge, Btn, ConfirmBtn, Empty, Field, Input, PageTitle, Select, Spinner, Textarea, Toast } from "../ui";
 
 const empty = (cats: Category[]): Product => ({
@@ -67,7 +68,7 @@ export function Products() {
         action={
           <div className="flex gap-2">
             <Input placeholder="ابحث بالاسم أو الماركة…" value={q} onChange={(e) => setQ(e.target.value)} className="w-52" />
-            <Btn onClick={() => setEditing(empty(cats))}>＋ منتج جديد</Btn>
+            <Btn icon="plus" onClick={() => setEditing(empty(cats))}>منتج جديد</Btn>
           </div>
         }
       />
@@ -78,7 +79,7 @@ export function Products() {
           {shown.map((p) => (
             <div key={p.id} className="card flex gap-3 p-4">
               <div className="grid h-20 w-20 shrink-0 place-items-center overflow-hidden rounded-xl bg-white">
-                {p.image_url ? <img src={p.image_url} alt="" className="h-full w-full object-contain" /> : <span className="text-2xl">📦</span>}
+                {p.image_url ? <img src={p.image_url} alt="" className="h-full w-full object-contain" /> : <Icon name="box" size={26} className="text-dim" />}
               </div>
               <div className="min-w-0 flex-1">
                 <p className="line-clamp-2 text-sm font-bold">{p.name}</p>
@@ -98,8 +99,8 @@ export function Products() {
                 </div>
                 <div className="mt-2 flex items-center gap-2">
                   {p.old_price ? <Badge tone="neon">عرض −{Math.round(((p.old_price - p.price) / p.old_price) * 100)}%</Badge> : null}
-                  <button onClick={() => setEditing(p)} className="ms-auto rounded-lg bg-elev px-3 py-1.5 text-xs font-bold hover:bg-line">
-                    تعديل
+                  <button onClick={() => setEditing(p)} className="ms-auto inline-flex items-center gap-1 rounded-lg bg-elev px-3 py-1.5 text-xs font-bold hover:bg-line">
+                    <Icon name="edit" size={12} /> تعديل
                   </button>
                   <ConfirmBtn
                     label="حذف"
@@ -182,7 +183,7 @@ function ProductForm({ p, cats, onCancel, onSave }: { p: Product; cats: Category
           <div className="mb-1.5 flex items-center justify-between">
             <span className="text-sm font-medium text-dim">المواصفات</span>
             <button type="button" onClick={() => set("specs", [...f.specs, { label: "", value: "" }])} className="text-xs font-bold text-neon hover:underline">
-              ＋ أضف سطراً
+              أضف سطراً ＋
             </button>
           </div>
           <div className="space-y-2">
@@ -190,9 +191,7 @@ function ProductForm({ p, cats, onCancel, onSave }: { p: Product; cats: Category
               <div key={i} className="flex gap-2">
                 <Input placeholder="العنوان (الحجم)" value={s.label} onChange={(e) => setSpec(i, "label", e.target.value)} />
                 <Input placeholder="القيمة (65 بوصة)" value={s.value} onChange={(e) => setSpec(i, "value", e.target.value)} />
-                <button type="button" onClick={() => set("specs", f.specs.filter((_, j) => j !== i))} className="shrink-0 rounded-lg bg-elev px-3 text-danger hover:bg-line">
-                  ✕
-                </button>
+                <button type="button" onClick={() => set("specs", f.specs.filter((_, j) => j !== i))} className="grid shrink-0 place-items-center rounded-lg bg-elev px-3 text-danger hover:bg-line"><Icon name="x" size={14} /></button>
               </div>
             ))}
           </div>

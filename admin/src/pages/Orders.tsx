@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { adminUpdateOrder, deleteOrder, listOrders } from "../api";
 import type { DeliveryInfo, Order, OrderStatus } from "../types";
 import { fmtDate, fmtPrice, ORDER_STATUSES, PAYMENT_METHOD_AR, PAYMENT_STATUS_AR, PIPELINE, STATUS_AR } from "../types";
+import { Icon } from "../icons";
 import { Badge, Btn, ConfirmBtn, Empty, Input, PageTitle, Select, Spinner, Toast } from "../ui";
 
 const tone = (s: OrderStatus): "warn" | "danger" | "neon" | "brand" | "dim" =>
@@ -165,7 +166,7 @@ function OrderCard({
   return (
     <div className="card overflow-hidden">
       <button onClick={onToggle} className="flex w-full items-center gap-4 px-5 py-4 text-start hover:bg-elev/40">
-        <span className="text-dim">{open ? "▾" : "◂"}</span>
+        <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg transition-all ${open ? "bg-brand-soft text-brand" : "bg-elev text-dim"}`}><Icon name="chevronDown" size={16} className={open ? "rotate-180 transition-transform" : "transition-transform"} /></span>
         <div className="min-w-0 flex-1">
           <p className="font-bold">
             #{o.id} · {o.customer.name}
@@ -208,7 +209,7 @@ function OrderCard({
 
           <div className="grid gap-5 lg:grid-cols-2">
             <div>
-              <p className="mb-2 text-sm font-bold text-dim">الأصناف</p>
+              <p className="mb-2 flex items-center gap-1.5 text-sm font-bold text-dim"><Icon name="box" size={15} /> الأصناف</p>
               {o.items.map((i, ixx) => (
                 <p key={ixx} className="flex justify-between text-sm">
                   <span>
@@ -222,7 +223,7 @@ function OrderCard({
               {/* timeline history — same entries the buyer watches in the app */}
               {o.status_history?.length ? (
                 <div className="mt-4">
-                  <p className="mb-2 text-sm font-bold text-dim">سجل التتبع</p>
+                  <p className="mb-2 flex items-center gap-1.5 text-sm font-bold text-dim"><Icon name="clock" size={15} /> سجل التتبع</p>
                   <div className="space-y-1.5 border-s-2 border-line ps-3">
                     {[...o.status_history].reverse().map((h, hx) => (
                       <p key={hx} className="text-xs text-dim">
@@ -238,11 +239,11 @@ function OrderCard({
             <div className="space-y-4">
               {!terminal ? (
                 <div>
-                  <p className="mb-1.5 text-sm font-bold text-dim">سير الطلب</p>
+                  <p className="mb-1.5 flex items-center gap-1.5 text-sm font-bold text-dim"><Icon name="trending" size={15} /> سير الطلب</p>
                   <div className="flex flex-wrap gap-2">
                     {nextLabel ? (
                       <Btn kind="neon" className="h-9 px-3 text-xs" onClick={onAdvance}>
-                        نقل إلى: {nextLabel} ←
+                        نقل إلى: {nextLabel}
                       </Btn>
                     ) : null}
                     {o.status !== "done" && ix === PIPELINE.length - 1 ? (
@@ -267,7 +268,7 @@ function OrderCard({
 
               {/* ── delivery company handoff ── */}
               <div className="rounded-xl bg-elev/60 p-3">
-                <p className="mb-2 text-sm font-bold">شركة التوصيل</p>
+                <p className="mb-2 flex items-center gap-1.5 text-sm font-bold"><Icon name="truck" size={16} className="text-brand" /> شركة التوصيل</p>
                 <div className="grid grid-cols-2 gap-2">
                   <Input placeholder="اسم الشركة" value={delivery.company ?? ""} onChange={setD("company")} className="text-xs" />
                   <Input placeholder="هاتف الشركة (واتساب)" dir="ltr" value={delivery.company_phone ?? ""} onChange={setD("company_phone")} className="text-xs" />
@@ -276,11 +277,11 @@ function OrderCard({
                   <Input placeholder="رقم مرجع الشركة" dir="ltr" value={delivery.ref ?? ""} onChange={setD("ref")} className="col-span-2 text-xs" />
                 </div>
                 <div className="mt-2.5 flex flex-wrap gap-2">
-                  <Btn kind="primary" className="h-9 px-3 text-xs" onClick={saveDelivery}>
+                  <Btn kind="primary" icon="check" className="h-9 px-3 text-xs" onClick={saveDelivery}>
                     حفظ البيانات
                   </Btn>
-                  <Btn kind="neon" className="h-9 px-3 text-xs" onClick={handoff}>
-                    إرسال للشركة عبر واتساب ↗
+                  <Btn kind="neon" icon="whatsapp" className="h-9 px-3 text-xs" onClick={handoff}>
+                    إرسال للشركة عبر واتساب
                   </Btn>
                 </div>
                 <p className="mt-1.5 text-[11px] text-dim">زر واتساب يفتح محادثة مع الشركة وفيها كل تفاصيل التوصيل جاهزة — لا كتابة يدوية</p>
@@ -302,8 +303,8 @@ function OrderCard({
               </div>
 
               <div className="flex items-center justify-between">
-                <a href={`tel:${o.customer.phone}`} className="text-sm font-bold text-neon hover:underline" dir="ltr">
-                  اتصل {o.customer.phone}
+                <a href={`tel:${o.customer.phone}`} className="inline-flex items-center gap-1.5 text-sm font-bold text-neon hover:underline" dir="ltr">
+                  <Icon name="phone" size={14} /> {o.customer.phone}
                 </a>
                 <ConfirmBtn label="حذف الطلب" onConfirm={onDelete} />
               </div>

@@ -4,7 +4,7 @@ import { Link } from "react-router-dom";
 import { adminAnalytics, listOrders, type Analytics } from "../api";
 import type { Order } from "../types";
 import { fmtDate, fmtPrice, STATUS_AR, type OrderStatus } from "../types";
-import { Badge, Card, PageTitle, Spinner } from "../ui";
+import { Badge, Card, PageTitle, Spinner, StatCard } from "../ui";
 
 export function Dashboard() {
   const [a, setA] = useState<Analytics | null>(null);
@@ -21,26 +21,17 @@ export function Dashboard() {
   if (err) return <p className="p-6 text-danger">{err}</p>;
   if (!a) return <Spinner />;
 
-  const cards = [
-    { label: "طلبات اليوم", value: String(a.totals.today), tone: "text-neon" },
-    { label: "طلبات آخر ٧ أيام", value: String(a.totals.week), tone: "text-ink" },
-    { label: "إجمالي الطلبات", value: String(a.totals.orders), tone: "text-ink" },
-    { label: "إيرادات المتجر", value: fmtPrice(a.totals.revenue), tone: "text-neon" },
-  ];
-
   const maxDaily = Math.max(1, ...a.daily.map((d) => d.revenue));
   const maxQty = Math.max(1, ...a.topProducts.map((p) => p.qty));
 
   return (
     <>
       <PageTitle title="الرئيسية" hint="تحليلات المبيعات — تتحدث كل دقيقة" />
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        {cards.map((c) => (
-          <Card key={c.label} className="text-center">
-            <p className="text-xs text-dim">{c.label}</p>
-            <p className={`mt-2 text-xl font-extrabold ${c.tone}`}>{c.value}</p>
-          </Card>
-        ))}
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
+        <StatCard label="طلبات اليوم" value={String(a.totals.today)} icon="orders" tone="neon" />
+        <StatCard label="طلبات آخر ٧ أيام" value={String(a.totals.week)} icon="trending" tone="brand" />
+        <StatCard label="إجمالي الطلبات" value={String(a.totals.orders)} icon="box" tone="dim" />
+        <StatCard label="إيرادات المتجر" value={fmtPrice(a.totals.revenue)} icon="money" tone="neon" />
       </div>
 
       <div className="mt-6 grid gap-4 lg:grid-cols-2">
@@ -48,11 +39,14 @@ export function Dashboard() {
         <Card>
           <h2 className="mb-4 text-sm font-bold text-dim">المبيعات اليومية — آخر ٣٠ يوماً</h2>
           {a.daily.length ? (
-            <div className="flex h-36 items-end gap-1" dir="ltr">
+            <div className="flex h-36 items-end gap-[3px]" dir="ltr">
               {a.daily.map((d) => (
                 <div key={d.day} className="group relative flex-1" title={`${d.day}: ${fmtPrice(d.revenue)} · ${d.orders} طلب`}>
-                  <div className="mx-auto w-full max-w-5 rounded-t bg-brand/70 transition group-hover:bg-neon" style={{ height: `${Math.max(3, (d.revenue / maxDaily) * 130)}px` }} />
-                  <div className="pointer-events-none absolute -top-9 left-1/2 z-10 hidden -translate-x-1/2 whitespace-nowrap rounded-lg bg-ink px-2 py-1 text-[10px] font-bold text-white group-hover:block">
+                  <div
+                    className="mx-auto w-full max-w-5 rounded-t-md bg-gradient-to-t from-brand/50 to-brand transition-all duration-200 group-hover:from-neon/60 group-hover:to-neon"
+                    style={{ height: `${Math.max(3, (d.revenue / maxDaily) * 130)}px` }}
+                  />
+                  <div className="pointer-events-none absolute -top-9 left-1/2 z-10 hidden -translate-x-1/2 whitespace-nowrap rounded-lg bg-ink px-2 py-1 text-[10px] font-bold text-page shadow-lg group-hover:block">
                     {fmtPrice(d.revenue)} · {d.orders} طلب
                   </div>
                 </div>

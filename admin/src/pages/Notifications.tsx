@@ -123,7 +123,7 @@ export function Notifications() {
           </Select>
         </Field>
         <div className="flex items-center gap-4 pt-2">
-          <Btn onClick={send} disabled={!title.trim() || !body.trim() || sending || !tokens.length} kind="neon">
+          <Btn icon="bell" onClick={send} disabled={!title.trim() || !body.trim() || sending || !tokens.length} kind="neon">
             {sending ? "يُرسل…" : `إرسال إلى ${tokens.length} جهاز`}
           </Btn>
           {report ? <p className="text-sm font-bold text-neon">{report}</p> : null}

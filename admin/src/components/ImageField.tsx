@@ -31,7 +31,7 @@ export function ImageField({ label, value, onChange }: { label: string; value: s
           className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl border border-dashed border-line bg-elev text-dim hover:border-neon"
           title="ارفع صورة"
         >
-          {value ? <img src={value} alt="" className="h-full w-full object-cover" /> : <span className="text-xl">＋</span>}
+          {value ? <img src={value} alt="" className="h-full w-full object-cover" /> : <span className="text-2xl font-light leading-none text-dim">+</span>}
           {busy ? <div className="absolute inset-0 grid place-items-center bg-black/60 text-xs">…</div> : null}
         </button>
         <div className="min-w-0 flex-1">

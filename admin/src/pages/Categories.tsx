@@ -38,7 +38,7 @@ export function Categories() {
 
   return (
     <>
-      <PageTitle title="الأقسام" hint={`${cats.length} قسم`} action={<Btn onClick={() => setEditing({ id: "", name: "", image_url: null, sort: cats.length })}>＋ قسم جديد</Btn>} />
+      <PageTitle title="الأقسام" hint={`${cats.length} قسم`} action={<Btn icon="plus" onClick={() => setEditing({ id: "", name: "", image_url: null, sort: cats.length })}>قسم جديد</Btn>} />
       {!cats.length ? (
         <Empty text="لا أقسام" />
       ) : (
@@ -46,7 +46,7 @@ export function Categories() {
           {cats.map((c) => (
             <div key={c.id} className="card flex items-center gap-3 p-4">
               <div className="grid h-14 w-14 shrink-0 place-items-center overflow-hidden rounded-xl bg-elev">
-                {c.image_url ? <img src={c.image_url} alt="" className="h-full w-full object-cover" /> : <span className="text-xl">🗂️</span>}
+                {c.image_url ? <img src={c.image_url} alt="" className="h-full w-full object-cover" /> : <span className="text-lg font-black text-dim">ق</span>}
               </div>
               <div className="min-w-0 flex-1">
                 <p className="truncate font-bold">{c.name}</p>
