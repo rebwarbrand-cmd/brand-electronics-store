@@ -17,8 +17,8 @@ import { useTabBarClearance } from "@/components/shop/TabBar";
 import { HList, SectionHeader } from "@/components/shop/ui";
 import { useColumns } from "@/lib/layout";
 import { buildFeed, type Ad, type FeedRow } from "@/lib/shop/ads";
-import { scrim } from "@/lib/shop/brand";
 import { useShopData } from "@/lib/shop/catalogue";
+import { categoryStyle } from "@/lib/shop/catstyle";
 import type { Category } from "@/lib/shop/data";
 import { useI18n } from "@/lib/shop/i18n";
 import { rtl } from "@/lib/shop/rtl";
@@ -195,18 +195,25 @@ function HomeHeader({ top }: { top: number }) {
 function CategoryTile({ category }: { category: Category }) {
   const { categoryName } = useShopData();
   const name = categoryName(category.id);
+  const style = categoryStyle(category.id);
   return (
     <Pressable
       accessibilityRole="link"
       accessibilityLabel={name}
       onPress={() => router.push({ pathname: "/category/[id]", params: { id: category.id } })}
-      className="overflow-hidden rounded-card bg-secondary active:opacity-80"
+      className="overflow-hidden rounded-card active:opacity-80"
       style={{ width: 128, height: 160 }}
     >
-      <Image source={category.image} contentFit="cover" transition={200} style={{ position: "absolute", top: 0, bottom: 0, left: 0, right: 0 }} />
-      <LinearGradient colors={[scrim.clear, scrim.deep]} start={{ x: 0, y: 0.35 }} end={{ x: 0, y: 1 }} style={{ position: "absolute", top: 0, bottom: 0, left: 0, right: 0 }} />
-      <View className="flex-1 justify-end p-item">
-        <T w="b" className="text-[14px] leading-[20px] text-white dark:text-white">
+      <LinearGradient colors={style.colors} start={{ x: 0.15, y: 0 }} end={{ x: 1, y: 1 }} style={{ position: "absolute", top: 0, bottom: 0, left: 0, right: 0 }} />
+      <View style={{ position: "absolute", end: -16, top: -22, opacity: 0.15, transform: [{ rotate: "-12deg" }] }} pointerEvents="none">
+        <Icon name={style.icon} size={92} color="#ffffff" />
+      </View>
+      <View style={{ position: "absolute", top: 0, left: 0, right: 0, height: 1.5, backgroundColor: "rgba(255,255,255,0.35)" }} pointerEvents="none" />
+      <View className="flex-1 items-center justify-center gap-stack p-item">
+        <View className="h-[56px] w-[56px] items-center justify-center rounded-full" style={{ backgroundColor: "rgba(255,255,255,0.16)", borderWidth: 1, borderColor: "rgba(255,255,255,0.3)" }}>
+          <Icon name={style.icon} size={27} color="#ffffff" />
+        </View>
+        <T w="b" align="center" numberOfLines={2} className="text-[13px] leading-[19px] text-white dark:text-white">
           {name}
         </T>
       </View>
