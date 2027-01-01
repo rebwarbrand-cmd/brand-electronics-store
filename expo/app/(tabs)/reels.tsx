@@ -1,3 +1,4 @@
+import { BlurView } from "expo-blur";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { router, useIsFocused, useLocalSearchParams } from "expo-router";
@@ -372,7 +373,8 @@ function ReelOverlay({ reel, liked, social, toggle }: {
           </T>
         </Pressable>
       </View>
-      <View className="items-center" style={{ gap: 20, paddingBottom: 6 }}>
+      <View className="overflow-hidden rounded-full" style={{ borderWidth: 1, borderColor: "rgba(255,255,255,0.3)", backgroundColor: "rgba(8,18,15,0.32)", shadowColor: "#000", shadowOpacity: 0.3, shadowRadius: 12, shadowOffset: { width: 0, height: 4 }, elevation: 6 }}>
+  <BlurView intensity={55} tint="dark" style={{ alignItems: "center", gap: 17, paddingHorizontal: 6, paddingVertical: 12 }}>
         <ReelAction
           icon="heart.fill"
           label={t("reel.like")}
@@ -383,6 +385,7 @@ function ReelOverlay({ reel, liked, social, toggle }: {
         />
         <ReelAction icon="message.fill" label={t("reel.comments")} count={social.stats?.comments} color="#fff" onPress={social.open} />
         <ReelAction icon="camera.fill" label={t("reel.instagram")} color="#fff" onPress={watch} />
+        </BlurView>
       </View>
     </View>
   );
@@ -410,7 +413,7 @@ function ReelAction({ icon, label, color, count, selected, onPress }: { icon: SF
       className="min-h-[48px] min-w-[48px] items-center justify-center active:opacity-60"
     >
       <Animated.View style={{ transform: [{ scale }], shadowColor: "#000", shadowOpacity: 0.45, shadowRadius: 3.5, shadowOffset: { width: 0, height: 1.5 }, elevation: 4 }}>
-        <Icon name={icon} size={31} color={color} />
+        <Icon name={icon} size={27} color={color} />
       </Animated.View>
       {count !== undefined ? (
         <T align="center" w="b" className="text-[12.5px] leading-[18px] text-white dark:text-white" style={{ textShadowColor: "rgba(0,0,0,0.55)", textShadowRadius: 3, textShadowOffset: { width: 0, height: 1 } }}>
