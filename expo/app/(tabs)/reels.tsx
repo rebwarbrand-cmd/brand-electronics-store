@@ -372,33 +372,51 @@ function ReelOverlay({ reel, liked, social, toggle }: {
           </T>
         </Pressable>
       </View>
-      <View className="gap-stack rounded-full p-inline" style={{ backgroundColor: "#03151187", borderWidth: 1, borderColor: "#ffffff38" }}>
+      <View className="items-center" style={{ gap: 20, paddingBottom: 6 }}>
         <ReelAction
-          icon={liked ? "heart.fill" : "heart"}
+          icon="heart.fill"
           label={t("reel.like")}
-          color={liked ? "#ff6988" : "#fff"}
+          color={liked ? "#fe2c55" : "#fff"}
           selected={liked}
           count={social.stats?.likes}
           onPress={toggle}
         />
-        <ReelAction icon="message" label={t("reel.comments")} count={social.stats?.comments} color="#fff" onPress={social.open} />
-        <ReelAction icon="camera" label={t("reel.instagram")} color="#fff" onPress={watch} />
+        <ReelAction icon="message.fill" label={t("reel.comments")} count={social.stats?.comments} color="#fff" onPress={social.open} />
+        <ReelAction icon="camera.fill" label={t("reel.instagram")} color="#fff" onPress={watch} />
       </View>
     </View>
   );
 }
 
 function ReelAction({ icon, label, color, count, selected, onPress }: { icon: SFSymbol; label: string; color: string; count?: number; selected?: boolean; onPress: () => void }) {
+  // The TikTok pop: the heart (or any action) springs once when it turns on.
+  const scale = useRef(new Animated.Value(1)).current;
+  const wasOn = useRef(false);
+  useEffect(() => {
+    if (selected && !wasOn.current) {
+      scale.setValue(0.55);
+      Animated.spring(scale, { toValue: 1, useNativeDriver: true, speed: 26, bounciness: 14 }).start();
+    }
+    wasOn.current = !!selected;
+    // oxlint-disable-next-line react-hooks/exhaustive-deps
+  }, [selected]);
+  const a11y = count === undefined ? label : label + ": " + count;
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={count === undefined ? label : `${label}: ${count}`}
+      accessibilityLabel={a11y}
       accessibilityState={selected === undefined ? undefined : { selected }}
       onPress={onPress}
-      className="min-h-[48px] min-w-[44px] items-center justify-center active:opacity-60"
+      className="min-h-[48px] min-w-[48px] items-center justify-center active:opacity-60"
     >
-      <Icon name={icon} size={25} color={color} />
-      {count !== undefined ? <T align="center" w="b" className="text-[12px] leading-[18px] text-white dark:text-white">{count.toLocaleString("en-US")}</T> : null}
+      <Animated.View style={{ transform: [{ scale }], shadowColor: "#000", shadowOpacity: 0.45, shadowRadius: 3.5, shadowOffset: { width: 0, height: 1.5 }, elevation: 4 }}>
+        <Icon name={icon} size={31} color={color} />
+      </Animated.View>
+      {count !== undefined ? (
+        <T align="center" w="b" className="text-[12.5px] leading-[18px] text-white dark:text-white" style={{ textShadowColor: "rgba(0,0,0,0.55)", textShadowRadius: 3, textShadowOffset: { width: 0, height: 1 } }}>
+          {count.toLocaleString("en-US")}
+        </T>
+      ) : null}
     </Pressable>
   );
 }
