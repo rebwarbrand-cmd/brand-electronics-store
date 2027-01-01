@@ -65,14 +65,14 @@ export default function AssistantScreen() {
   const assistantSide = isRtl ? "flex-end" : "flex-start";
 
   return (
-    <View className="flex-1 bg-background" {...rtl}>
+    <View className="flex-1 bg-background" style={rtl}>
       <ScreenHeader title={t("assistant.title")} />
       <KeyboardAvoidingView className="flex-1" behavior={Platform.OS === "ios" ? "padding" : undefined} keyboardVerticalOffset={0}>
         <ScrollView
           ref={scroll}
           className="flex-1 px-margin"
           contentContainerStyle={{ paddingVertical: space.inset, gap: space.item }}
-          onContentSizeChange={() => scroll.current?.scrollToEnd({ animated: true })}
+          onContentSizeChange={(_w, h) => scroll.current?.scrollTo({ y: h, animated: true })}
         >
           {!messages.length ? (
             <View className="items-center gap-stack py-8">

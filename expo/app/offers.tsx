@@ -4,11 +4,9 @@ import { router } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useEffect, useMemo, useState } from "react";
 import { FlatList, Pressable, View } from "react-native";
-import Animated, { useAnimatedStyle } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Icon } from "@/components/shop/Icon";
-import { useLoop } from "@/components/shop/motion";
 import { ScrollTopButton, useScrollTop } from "@/components/shop/ScrollTop";
 import { ProductCard, useAddToCart } from "@/components/shop/ProductCard";
 import { T } from "@/components/shop/T";
@@ -69,13 +67,16 @@ export default function OffersScreen() {
 function OffersTopBar({ top, count }: { top: number; count: number }) {
   const c = useThemeColors();
   const { t, isRtl } = useI18n();
-  const sway = useLoop(650);
-  const beat = useLoop(800);
-  const flameStyle = useAnimatedStyle(() => ({ transform: [{ rotate: `${-10 + 20 * sway.value}deg` }, { scale: 1 + 0.1 * sway.value }] }));
-  const beatStyle = useAnimatedStyle(() => ({ transform: [{ scale: 1 + 0.07 * beat.value }] }));
   return (
-    <View className="overflow-hidden bg-primary pb-group" style={{ borderBottomLeftRadius: radius.card, borderBottomRightRadius: radius.card }}>
-      {/* The green wall runs under the status bar like on the home screen. */}
+    <View className="overflow-hidden pb-group" style={{ borderBottomLeftRadius: radius.card, borderBottomRightRadius: radius.card }}>
+      {/* Deep forest wall with a static jewel shine — the owner wants richness without motion. */}
+      <LinearGradient colors={["#0c3527", "#1b7a5c"]} start={{ x: 0.2, y: 0 }} end={{ x: 0.9, y: 1 }} style={fill} />
+      {/* oversized ghost percent — pure decoration, perfectly still */}
+      <View style={{ position: "absolute", top: -30, left: -18, opacity: 0.07, transform: [{ rotate: "-12deg" }] }}>
+        <T w="d" className="text-[190px] leading-[190px] text-white">
+          %
+        </T>
+      </View>
       <View className="flex-row items-center gap-item px-margin" style={{ paddingTop: top + space.stack }}>
         <Pressable
           accessibilityRole="button"
@@ -88,19 +89,21 @@ function OffersTopBar({ top, count }: { top: number; count: number }) {
         <T w="d" className="flex-1 text-[22px] leading-[34px] text-white dark:text-white">
           {t("offers.title")}
         </T>
-        <Animated.View style={flameStyle}>
-          <Icon name="flame.fill" size={34} color={neon.fill} />
-        </Animated.View>
+        {/* the flame rests inside a frosted glass disc — static by design */}
+        <View className="h-[46px] w-[46px] items-center justify-center rounded-full bg-white/12" style={{ borderWidth: 1, borderColor: "rgba(255,255,255,0.25)" }}>
+          <Icon name="flame.fill" size={24} color={neon.fill} />
+        </View>
       </View>
 
-      <View className="mt-inset gap-item px-margin">
-        <Animated.View style={[{ alignSelf: "flex-start" }, beatStyle]}>
-          <View className="flex-row items-baseline gap-stack rounded-card bg-neon px-inset">
-            <T w="m" className="text-[15px] leading-[56px] text-neon-foreground">
-              {t("offers.tagline", { n: count })}
-            </T>
-          </View>
-        </Animated.View>
+      <View className="mt-inset gap-inset px-margin">
+        <View className="gap-inline">
+          <T w="d" className="text-[30px] leading-[42px] text-white dark:text-white">
+            {t("offers.tagline", { n: count })}
+          </T>
+          <T className="text-[14px] leading-[22px] text-white/75 dark:text-white/75">
+            {t("offers.heroSub")}
+          </T>
+        </View>
         <Countdown />
       </View>
     </View>
@@ -120,19 +123,33 @@ function useSecondsToMidnight(): number {
 function Countdown() {
   const { t } = useI18n();
   const left = useSecondsToMidnight();
-  const h = Math.floor(left / 3600);
-  const m = Math.floor((left % 3600) / 60);
-  const s = left % 60;
+  const parts: { v: number; label: string }[] = [
+    { v: Math.floor(left / 3600), label: t("offers.hours") },
+    { v: Math.floor((left % 3600) / 60), label: t("offers.minutes") },
+    { v: left % 60, label: t("offers.seconds") },
+  ];
   const pad = (n: number) => String(n).padStart(2, "0");
   return (
-    <View className="flex-row items-center gap-stack">
-      <Icon name="timer" size={20} color="#ffffff" />
-      <T w="m" className="text-[14px] leading-[22px] text-white/85 dark:text-white/85">
-        {t("offers.endsIn")}
-      </T>
-      <T w="d" className="text-[18px] leading-[28px] text-white dark:text-white" style={{ fontVariant: ["tabular-nums"], writingDirection: "ltr" }}>
-        {pad(h)}:{pad(m)}:{pad(s)}
-      </T>
+    <View className="gap-stack">
+      <View className="flex-row items-center gap-stack">
+        <Icon name="timer" size={17} color="rgba(255,255,255,0.8)" />
+        <T w="m" className="text-[13px] leading-[20px] text-white/80 dark:text-white/80">
+          {t("offers.endsIn")}
+        </T>
+      </View>
+      {/* frosted digit boxes — the clock reads as an instrument, not a ticker */}
+      <View className="flex-row gap-stack" style={{ direction: "ltr" }}>
+        {parts.map((p) => (
+          <View key={p.label} className="items-center gap-inline">
+            <View className="min-w-[58px] items-center rounded-2xl bg-white/12 px-item py-stack" style={{ borderWidth: 1, borderColor: "rgba(255,255,255,0.22)" }}>
+              <T w="d" className="text-[24px] leading-[32px] text-white dark:text-white" style={{ fontVariant: ["tabular-nums"] }}>
+                {pad(p.v)}
+              </T>
+            </View>
+            <T className="text-[11px] leading-[16px] text-white/70 dark:text-white/70">{p.label}</T>
+          </View>
+        ))}
+      </View>
     </View>
   );
 }
