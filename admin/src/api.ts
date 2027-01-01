@@ -99,9 +99,12 @@ export const adminAbandonedCarts = () => must(supabase.rpc("admin_abandoned_cart
 export type ProductDemand = { product: string; kind: "restock" | "price"; count: number };
 export const adminProductDemand = () => must(supabase.rpc("admin_product_demand")) as Promise<ProductDemand[]>;
 
-// --- Broadcast history ---
-export const logBroadcast = (row: { title: string; body: string; route: string; sent: number; failed: number }) =>
-  must(supabase.from("push_broadcasts").insert(row).select());
+// --- Broadcasts ---
+// Sending rides pg_net inside Postgres (server/supabase/broadcast-rpc.sql): browsers cannot
+// reach exp.host directly — Expo's push API answers preflight without CORS headers, so every
+// manual broadcast died on the machine before this. The RPC also writes the history row itself.
+export const broadcastPush = (title: string, body: string, route: string) =>
+  must(supabase.rpc("admin_broadcast_push", { p_title: title, p_body: body, p_route: route })) as Promise<number>;
 export const listBroadcasts = () =>
   must(supabase.from("push_broadcasts").select("*").order("created_at", { ascending: false }).limit(20)) as Promise<
     { id: number; title: string; body: string; route: string; sent: number; failed: number; created_at: string }[]

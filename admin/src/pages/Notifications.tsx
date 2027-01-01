@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 
-import { listBroadcasts, listPushDevices, logBroadcast, toggleOrderAlerts, type PushDevice } from "../api";
-import { supabase } from "../supabase";
+import { broadcastPush, listBroadcasts, listPushDevices, toggleOrderAlerts, type PushDevice } from "../api";
 import { Btn, Card, Field, Input, PageTitle, Select, Spinner, Textarea } from "../ui";
 
 type PushToken = PushDevice;
@@ -14,15 +13,6 @@ const ROUTES = [
   { value: "/favorites", label: "المفضلة" },
 ];
 
-type ExpoMessage = { to: string; sound: "default"; title: string; body: string; data: { route: string } };
-type ExpoTicket = { status: "ok" | "error"; details?: { error?: string; expoPushToken?: string } };
-
-/** Expo accepts at most 100 messages per request. */
-function chunks<T>(list: T[], size: number): T[][] {
-  const out: T[][] = [];
-  for (let i = 0; i < list.length; i += size) out.push(list.slice(i, i + size));
-  return out;
-}
 
 export function Notifications() {
   const [tokens, setTokens] = useState<PushToken[] | null>(null);
@@ -56,37 +46,11 @@ export function Notifications() {
     setSending(true);
     setReport("");
     try {
-      const messages: ExpoMessage[] = tokens.map((t) => ({
-        to: t.token,
-        sound: "default",
-        title: title.trim(),
-        body: body.trim(),
-        data: { route },
-      }));
-      const dead: string[] = [];
-      let ok = 0;
-      let failed = 0;
-      for (const batch of chunks(messages, 100)) {
-        const res = await fetch("https://exp.host/--/api/v2/push/send", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(batch),
-        });
-        if (!res.ok) throw new Error(`Expo ${res.status}`);
-        const receipt = (await res.json()) as { data: ExpoTicket[] };
-        receipt.data.forEach((ticket, i) => {
-          if (ticket.status === "ok") ok += 1;
-          else {
-            failed += 1;
-            // A token the store uninstalled is noise forever — prune it from the audience.
-            if (ticket.details?.error === "DeviceNotRegistered") dead.push(batch[i].to);
-          }
-        });
-      }
-      for (const token of dead) await supabase.from("push_tokens").delete().eq("token", token);
-      logBroadcast({ title: title.trim(), body: body.trim(), route, sent: ok, failed }).then(() => loadHistory()).catch(() => {});
-      setReport(`وصل الإشعار إلى ${ok} جهاز${failed ? ` · تعذر على ${failed}` : ""}${dead.length ? ` · حُذف ${dead.length} جهاز لم يعد مثبتاً` : ""}`);
-      load();
+      const count = await broadcastPush(title.trim(), body.trim(), route);
+      setReport("انطلق الإشعار إلى " + count + " جهاز — يصل خلال لحظات");
+      setTitle("");
+      setBody("");
+      loadHistory();
     } catch (e) {
       setReport(e instanceof Error ? e.message : "تعذر الإرسال");
     }
