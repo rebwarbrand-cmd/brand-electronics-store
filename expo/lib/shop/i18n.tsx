@@ -88,6 +88,7 @@ const D: Record<Lang, Record<string, string>> = {
     "cats.offersPill": "عروض اليوم",
     "cats.offersDetail": "أسعار أقل على {n} من الأجهزة",
     "cats.discount": "خصم",
+    "cats.heroSub": "كل أجهزة البيت مرتبة في أقسامها — اختر قسمك",
 
     "reel.title": "ريلز",
     "reel.play": "شغّل الريل",
@@ -382,6 +383,7 @@ const D: Record<Lang, Record<string, string>> = {
     "cats.offersPill": "ئۆفەرەکانی ئەمڕۆ",
     "cats.offersDetail": "نرخی کەمتر بۆ {n} ئامێر",
     "cats.discount": "داشکاندن",
+    "cats.heroSub": "هەموو ئامێرەکانی ماڵەوە ڕێکخراون لە بەشەکانیان — بەشەکەت هەڵبژێرە",
 
     "reel.title": "ڕیلز",
     "reel.play": "لێدانی ڕیلەکە",
@@ -676,6 +678,7 @@ const D: Record<Lang, Record<string, string>> = {
     "cats.offersPill": "Today's offers",
     "cats.offersDetail": "Lower prices on {n} devices",
     "cats.discount": "Off",
+    "cats.heroSub": "Every home appliance sorted into its section — pick yours",
 
     "reel.title": "Reels",
     "reel.play": "Play the reel",

@@ -70,8 +70,11 @@ export default function AssistantScreen() {
       <KeyboardAvoidingView className="flex-1" behavior={Platform.OS === "ios" ? "padding" : undefined} keyboardVerticalOffset={0}>
         <ScrollView
           ref={scroll}
-          className="flex-1 px-margin"
-          contentContainerStyle={{ paddingVertical: space.inset, gap: space.item }}
+          className="flex-1"
+          // Horizontal padding belongs in the content container, never on the ScrollView
+          // frame: native iOS resolves a padded RTL scroll frame's content origin
+          // inconsistently, which is what shifted this whole chat sideways.
+          contentContainerStyle={{ paddingVertical: space.inset, paddingHorizontal: space.margin, gap: space.item }}
           onContentSizeChange={(_w, h) => scroll.current?.scrollTo({ y: h, animated: true })}
         >
           {!messages.length ? (
@@ -105,11 +108,13 @@ export default function AssistantScreen() {
             </View>
           ) : null}
           {messages.map((m, ix) => (
-            <View key={ix} style={{ alignSelf: m.role === "user" ? userSide : assistantSide, maxWidth: "85%" }}>
+            // Full-width row with explicit justification — no alignSelf/percentage
+            // resolution inside the scrollview, so bubbles cannot drift on native RTL.
+            <View key={ix} className="flex-row" style={{ justifyContent: m.role === "user" ? userSide : assistantSide }}>
               <View
                 className={`px-4 py-2.5 ${m.role === "user" ? "bg-secondary" : ""}`}
                 style={[
-                  { borderRadius: 18 },
+                  { borderRadius: 18, maxWidth: "85%" },
                   // The tail corner tightens toward the bubble's own screen edge:
                   // user is always physically right, the assistant physically left.
                   m.role === "user" ? { borderTopRightRadius: 5 } : { backgroundColor: INDIGO, borderTopLeftRadius: 5 },
@@ -120,8 +125,10 @@ export default function AssistantScreen() {
             </View>
           ))}
           {busy ? (
-            <View style={{ alignSelf: assistantSide, borderRadius: 18, borderTopLeftRadius: 5 }} className="bg-secondary px-4 py-3">
-              <T className="text-[13px] text-muted-foreground">{t("assistant.thinking")}</T>
+            <View className="flex-row" style={{ justifyContent: assistantSide }}>
+              <View style={{ borderRadius: 18, borderTopLeftRadius: 5 }} className="bg-secondary px-4 py-3">
+                <T className="text-[13px] text-muted-foreground">{t("assistant.thinking")}</T>
+              </View>
             </View>
           ) : null}
         </ScrollView>
