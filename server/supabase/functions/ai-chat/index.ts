@@ -5,7 +5,7 @@
 // Dormant until GEMINI_API_KEY is set (free at aistudio.google.com):
 //   supabase secrets set GEMINI_API_KEY=…
 //
-// Gemini 1.5 Flash is the model: strong Arabic, generous free tier, fast enough for chat.
+// gemini-3.1-flash-lite: current stable lite model — fast, strong Arabic, free tier.
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -13,7 +13,7 @@ const cors = {
   "Access-Control-Allow-Headers": "apikey, authorization, content-type, x-client-info",
 };
 
-const GEMINI_MODEL = "gemini-1.5-flash";
+const GEMINI_MODEL = "gemini-3.1-flash-lite";
 
 function db(path: string): Promise<Response> {
   const url = Deno.env.get("SUPABASE_URL");
