@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Icon } from "@/components/shop/Icon";
 import { useAddToCart } from "@/components/shop/ProductCard";
+import { ProductAi } from "@/components/shop/ProductAi";
 import { ScrollTopButton, type ScrollViewRef, useScrollTop } from "@/components/shop/ScrollTop";
 import { T } from "@/components/shop/T";
 import { EmptyNote, PrimaryButton } from "@/components/shop/ui";
@@ -23,6 +24,8 @@ import { useShop } from "@/lib/shop/store";
 import { space, useThemeColors } from "@/lib/theme";
 
 const SITE = "https://brand-electronic.pages.dev";
+// The AI expert stays hidden when the backend is unconfigured (pure static catalogue).
+const SUPABASE_URL = process.env.EXPO_PUBLIC_SUPABASE_URL ?? "";
 
 // The phone's type check has no DOM types; the web branch uses these when they exist.
 declare const navigator: { share?: (data: { title?: string; text?: string; url?: string }) => Promise<void>; clipboard?: { writeText(text: string): Promise<void> } };
@@ -163,6 +166,10 @@ export default function ProductScreen() {
               ))}
             </View>
           </View>
+
+          {/* The in-product AI expert: the shopper reads raw specs above, then this card
+              explains what they mean in the shopper's language and answers questions. */}
+          {SUPABASE_URL ? <ProductAi productId={product.id} /> : null}
 
           <Pressable
             accessibilityRole="link"

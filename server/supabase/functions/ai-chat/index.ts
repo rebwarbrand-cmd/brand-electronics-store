@@ -101,7 +101,74 @@ const ADMIN_SYSTEM = `أنت المساعد الإداري الذكي لمالك
 بيانات المتجر الحية الآن:
 `;
 
+const PRODUCT_SYSTEM = `أنت خبير منتجات في متجر "براند إلكترونيك" العراقي، ومتخصص في المنتج الموصوف أدناه تحديداً.
+مهمتك: شرح هذا المنتج وخصائصه وميزاته بأسلوب مشوق وصادق، والإجابة عن أسئلة الزبون حوله.
+قواعد صارمة:
+- كل معلومة عن هذا المنتج تأتي من بياناته أدناه فقط — لا تختلق مواصفة أو ميزة أو ملحقاً غير مذكور أبداً
+- إذا سُئلت عما ليس في البيانات (محتويات الصندوق، تفاصيل الكفالة الدقيقة…) قل بصدق أنه غير موثق لديك وانصح بالسؤال عبر واتساب المتجر
+- يمكنك مقارنته بمنتجات المتجر الأخرى من القائمة إذا طلب الزبون — بصراحة حتى لو كانت المقارنة لصالح منتج آخر
+- اربط كل مواصفة بفائدتها العملية في حياة الزبون، لا تكتفِ بإعادة صياغتها
+- مختصر: سطران إلى خمسة، بلا markdown وبلا الرمز |
+
+`;
+
+const DESCRIBE_TASK = `اكتب الآن "الوصف الذكي" لهذا المنتج بالضبط بهذه البنية:
+سطر افتتاحي واحد مشوق يلخص روح المنتج وفائدته الكبرى.
+ثم 3 أو 4 أسطر كل منها يبدأ بالرمز • ويحمل أبرز ميزة مع فائدتها العملية بلغة بسيطة.
+ثم سطر ختامي قصير يقترح لمن يناسب هذا المنتج.
+صادق تماماً — كل ما تكتبه مستمد من بيانات المنتج فقط، وبلا markdown.`;
+
 type ChatMessage = { role: "user" | "model"; parts: { text: string }[] };
+
+/** One call against the Gemini generateContent endpoint. */
+async function generate(apiKey: string, system: string, messages: ChatMessage[], temperature: number): Promise<{ text?: string; error?: string; status: number }> {
+  const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${apiKey}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      systemInstruction: { parts: [{ text: system }] },
+      contents: messages,
+      generationConfig: { temperature, maxOutputTokens: 700 },
+    }),
+  });
+  if (!res.ok) {
+    const detail = await res.text();
+    return { error: `gemini_${res.status}: ${detail.slice(0, 160)}`, status: 502 };
+  }
+  const data = await res.json();
+  const text = data.candidates?.[0]?.content?.parts?.[0]?.text ?? "";
+  if (!text) return { error: "empty_reply", status: 502 };
+  return { text, status: 200 };
+}
+
+type ProductRow = {
+  id: string; name: string; brand: string; price: number; old_price: number | null;
+  stock: number | null; summary: string; specs: { label: string; value: string }[];
+};
+
+/** Everything the model may know about the focused product — the no-fabrication boundary. */
+function productBlock(p: ProductRow): string {
+  const stock = p.stock == null ? "متوفر" : p.stock > 0 ? `متوفر (${p.stock} قطعة)` : "نفدت الكمية";
+  const specs = Array.isArray(p.specs) ? p.specs.map((s) => `- ${s.label}: ${s.value}`).join("\n") : "";
+  return [
+    `المنتج محور المحادثة:`,
+    `الاسم: ${p.name}`,
+    `العلامة: ${p.brand}`,
+    `السعر: ${p.price} د.ع${p.old_price ? ` (كان ${p.old_price} د.ع — خصم حقيقي)` : ""}`,
+    `التوفر: ${stock}`,
+    `الوصف الرسمي: ${p.summary || "—"}`,
+    specs ? `المواصفات:\n${specs}` : "",
+    "",
+  ].filter(Boolean).join("\n");
+}
+
+/** Content fingerprint — a description cache entry regenerates when this changes. */
+function sourceHash(p: ProductRow): string {
+  const raw = JSON.stringify([p.name, p.brand, p.price, p.old_price, p.stock, p.summary, p.specs]);
+  let h = 0;
+  for (let i = 0; i < raw.length; i++) h = (Math.imul(h, 31) + raw.charCodeAt(i)) | 0;
+  return (h >>> 0).toString(36) + raw.length.toString(36);
+}
 
 Deno.serve(async (request) => {
   if (request.method === "OPTIONS") return new Response(null, { headers: cors });
@@ -110,50 +177,85 @@ Deno.serve(async (request) => {
   const apiKey = Deno.env.get("GEMINI_API_KEY");
   if (!apiKey) return Response.json({ error: "ai_not_configured" }, { status: 503, headers: cors });
 
-  let body: { mode?: string; lang?: string; messages?: { role: string; text: string }[] };
+  let body: { mode?: string; lang?: string; action?: string; product?: string; messages?: { role: string; text: string }[] };
   try {
     body = await request.json();
   } catch {
     return Response.json({ error: "bad_request" }, { status: 400, headers: cors });
   }
-  const mode = body.mode === "admin" ? "admin" : "shopper";
+  const mode = body.mode === "admin" ? "admin" : body.mode === "product" ? "product" : "shopper";
   const lang = body.lang === "ckb" || body.lang === "en" ? body.lang : "ar";
   const messages = (body.messages ?? []).slice(-12).filter((m) => typeof m.text === "string" && m.text.length < 4000);
-  if (!messages.length) return Response.json({ error: "empty" }, { status: 400, headers: cors });
+  // The language directive goes last — the closest instruction to the user turn
+  // is the one multilingual models follow most reliably.
+  const langDirective = `\n\nلغة الإجابة: ${OUTPUT_LANG[lang]}\n${MIRROR_RULE}`;
 
   try {
-    // Grounding: shopper gets the catalogue, admin gets catalogue + live numbers.
+    // ---- product mode: the focused expert living inside the product page ----
+    if (mode === "product") {
+      const productId = typeof body.product === "string" ? body.product.slice(0, 80) : "";
+      if (!productId) return Response.json({ error: "no_product" }, { status: 400, headers: cors });
+      const pres = await db(`products?id=eq.${encodeURIComponent(productId)}&select=id,name,brand,price,old_price,stock,summary,specs`);
+      if (!pres.ok) return Response.json({ error: "product_lookup" }, { status: 502, headers: cors });
+      const rows = await pres.json();
+      const p = rows[0] as ProductRow | undefined;
+      if (!p) return Response.json({ error: "product_not_found" }, { status: 404, headers: cors });
+      const block = productBlock(p);
+
+      // describe: the auto-written smart blurb — cached per product+lang until the product changes.
+      if (body.action === "describe") {
+        const hash = sourceHash(p);
+        const cres = await db(`product_ai_descriptions?product=eq.${encodeURIComponent(productId)}&lang=eq.${lang}&select=text,source_hash`);
+        if (cres.ok) {
+          const hit = (await cres.json())[0];
+          if (hit && hit.source_hash === hash) return Response.json({ text: hit.text, cached: true }, { headers: cors });
+        }
+        const out = await generate(apiKey, PRODUCT_SYSTEM + block + langDirective + "\n\n" + DESCRIBE_TASK, [{ role: "user", parts: [{ text: "اكتب الوصف الذكي" }] }], 0.5);
+        if (out.error) return Response.json({ error: out.error }, { status: out.status, headers: cors });
+        // Upsert best-effort — a lost cache write costs one regeneration, nothing more.
+        await fetch(`${Deno.env.get("SUPABASE_URL")}/rest/v1/product_ai_descriptions`, {
+          method: "POST",
+          headers: {
+            apikey: Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
+            Authorization: `Bearer ${Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")}`,
+            "Content-Type": "application/json",
+            Prefer: "resolution=merge-duplicates",
+          },
+          body: JSON.stringify({ product: productId, lang, text: out.text, source_hash: hash }),
+        }).catch(() => {});
+        return Response.json({ text: out.text, cached: false }, { headers: cors });
+      }
+
+      // chat: the shopper asks about this product — catalogue included for honest comparisons.
+      if (!messages.length) return Response.json({ error: "empty" }, { status: 400, headers: cors });
+      const catalogue = await catalogueContext();
+      const system = PRODUCT_SYSTEM + block + "\nبقية منتجات المتجر للمقارنة عند الحاجة:\n" + catalogue + langDirective;
+      const out = await generate(
+        apiKey,
+        system,
+        messages.map((m) => ({ role: m.role === "assistant" ? ("model" as const) : ("user" as const), parts: [{ text: m.text }] })),
+        0.4,
+      );
+      if (out.error) return Response.json({ error: out.error }, { status: out.status, headers: cors });
+      return Response.json({ text: out.text }, { headers: cors });
+    }
+
+    // ---- shopper / admin modes ----
+    if (!messages.length) return Response.json({ error: "empty" }, { status: 400, headers: cors });
     const catalogue = await catalogueContext();
-    // The language directive goes last — the closest instruction to the user turn
-    // is the one multilingual models follow most reliably.
-    const langDirective = `\n\nلغة الإجابة: ${OUTPUT_LANG[lang]}\n${MIRROR_RULE}`;
     const system =
       mode === "admin"
         ? ADMIN_SYSTEM + (await adminContext()) + "\n\nالكتالوج:\n" + catalogue + langDirective
         : SHOPPER_SYSTEM + catalogue + langDirective;
 
-    const geminiMessages: ChatMessage[] = messages.map((m) => ({
-      role: m.role === "assistant" ? "model" : "user",
-      parts: [{ text: m.text }],
-    }));
-
-    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${apiKey}`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: system }] },
-        contents: geminiMessages,
-        generationConfig: { temperature: mode === "admin" ? 0.7 : 0.4, maxOutputTokens: 700 },
-      }),
-    });
-    if (!res.ok) {
-      const detail = await res.text();
-      return Response.json({ error: `gemini_${res.status}`, detail: detail.slice(0, 200) }, { status: 502, headers: cors });
-    }
-    const data = await res.json();
-    const text = data.candidates?.[0]?.content?.parts?.[0]?.text ?? "";
-    if (!text) return Response.json({ error: "empty_reply" }, { status: 502, headers: cors });
-    return Response.json({ text }, { headers: cors });
+    const out = await generate(
+      apiKey,
+      system,
+      messages.map((m) => ({ role: m.role === "assistant" ? ("model" as const) : ("user" as const), parts: [{ text: m.text }] })),
+      mode === "admin" ? 0.7 : 0.4,
+    );
+    if (out.error) return Response.json({ error: out.error }, { status: out.status, headers: cors });
+    return Response.json({ text: out.text }, { headers: cors });
   } catch (e) {
     return Response.json({ error: e instanceof Error ? e.message : "error" }, { status: 502, headers: cors });
   }

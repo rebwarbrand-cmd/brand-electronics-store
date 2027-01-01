@@ -4,6 +4,7 @@ import { KeyboardAvoidingView, Platform, Pressable, ScrollView, TextInput, View 
 import { Icon } from "@/components/shop/Icon";
 import { ScreenHeader } from "@/components/shop/ScreenHeader";
 import { T } from "@/components/shop/T";
+import { tick } from "@/lib/haptics";
 import { userToken } from "@/lib/shop/identity";
 import { langNow, useI18n } from "@/lib/shop/i18n";
 import { rtl } from "@/lib/shop/rtl";
@@ -13,6 +14,7 @@ type Msg = { role: "user" | "assistant"; text: string };
 
 const SUPABASE_URL = process.env.EXPO_PUBLIC_SUPABASE_URL ?? "";
 const SUPABASE_KEY = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY ?? "";
+const INDIGO = "#5b6ee1";
 
 /** The public shopping assistant — answers are grounded in the live catalogue by the edge function. */
 export default function AssistantScreen() {
@@ -24,9 +26,10 @@ export default function AssistantScreen() {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const scroll = useRef<any>(null);
 
-  const ask = async () => {
-    const prompt = input.trim();
+  const ask = async (preset?: string) => {
+    const prompt = (preset ?? input).trim();
     if (!prompt || busy) return;
+    tick();
     const next: Msg[] = [...messages, { role: "user", text: prompt }];
     setMessages(next);
     setInput("");
@@ -56,6 +59,10 @@ export default function AssistantScreen() {
   };
 
   const suggestions = [t("assistant.suggest1"), t("assistant.suggest2"), t("assistant.suggest3")];
+  // Own messages physically right, the assistant physically left — in every language.
+  // In RTL flex-start is the right edge; in LTR it is the left one.
+  const userSide = isRtl ? "flex-start" : "flex-end";
+  const assistantSide = isRtl ? "flex-end" : "flex-start";
 
   return (
     <View className="flex-1 bg-background" {...rtl}>
@@ -68,51 +75,64 @@ export default function AssistantScreen() {
           onContentSizeChange={() => scroll.current?.scrollToEnd({ animated: true })}
         >
           {!messages.length ? (
-            <View className="items-center gap-stack py-10">
-              <View className="h-16 w-16 items-center justify-center rounded-full bg-brand/15">
-                <Icon name="sparkles" size={30} color="#7c8cf8" />
+            <View className="items-center gap-stack py-8">
+              {/* Halo ring + solid indigo core — the assistant's face across the app. */}
+              <View className="h-24 w-24 items-center justify-center rounded-full" style={{ backgroundColor: INDIGO + "1a" }}>
+                <View className="h-16 w-16 items-center justify-center rounded-full" style={{ backgroundColor: INDIGO }}>
+                  <Icon name="sparkles" size={30} color="#fff" />
+                </View>
               </View>
-              <T w="d" className="text-center text-[17px]">
+              <T w="d" className="text-center text-[18px] leading-[30px]">
                 {t("assistant.hello")}
               </T>
-              <T className="text-center text-[13px] leading-6 text-muted">{t("assistant.hint")}</T>
+              <T className="max-w-[300px] text-center text-[13px] leading-[22px] text-muted-foreground">{t("assistant.hint")}</T>
               <View className="mt-2 gap-2 self-stretch">
                 {suggestions.map((sug) => (
                   <Pressable
                     key={sug}
                     accessibilityRole="button"
-                    onPress={() => {
-                      setInput(sug);
-                    }}
-                    className="rounded-card border border-border bg-card px-inset py-3 active:opacity-70"
+                    onPress={() => ask(sug)}
+                    className="min-h-[46px] flex-row items-center rounded-full border bg-card px-inset active:opacity-70"
+                    style={{ borderColor: INDIGO + "40" }}
                   >
-                    <T className="text-[13px] text-muted">{sug}</T>
+                    <Icon name="sparkles" size={14} color={INDIGO} />
+                    <T w="m" className="ms-2 flex-1 text-[13.5px] leading-[20px] text-foreground">
+                      {sug}
+                    </T>
                   </Pressable>
                 ))}
               </View>
             </View>
           ) : null}
           {messages.map((m, ix) => (
-            <View key={ix} style={{ alignSelf: m.role === "user" ? (isRtl ? "flex-start" : "flex-end") : isRtl ? "flex-end" : "flex-start", maxWidth: "85%" }}>
-              <View className={`rounded-2xl px-4 py-2.5 ${m.role === "user" ? "bg-secondary" : "bg-brand"}`} style={m.role === "assistant" ? { backgroundColor: "#5b6ee1" } : undefined}>
-                <T className={`text-[14px] leading-6 ${m.role === "assistant" ? "text-white" : ""}`}>{m.text}</T>
+            <View key={ix} style={{ alignSelf: m.role === "user" ? userSide : assistantSide, maxWidth: "85%" }}>
+              <View
+                className={`px-4 py-2.5 ${m.role === "user" ? "bg-secondary" : ""}`}
+                style={[
+                  { borderRadius: 18 },
+                  // The tail corner tightens toward the bubble's own screen edge:
+                  // user is always physically right, the assistant physically left.
+                  m.role === "user" ? { borderTopRightRadius: 5 } : { backgroundColor: INDIGO, borderTopLeftRadius: 5 },
+                ]}
+              >
+                <T className={`text-[14px] leading-[23px] ${m.role === "assistant" ? "text-white" : "text-foreground"}`}>{m.text}</T>
               </View>
             </View>
           ))}
           {busy ? (
-            <View style={{ alignSelf: isRtl ? "flex-end" : "flex-start" }} className="rounded-2xl bg-secondary px-4 py-3">
-              <T className="text-[13px] text-muted">{t("assistant.thinking")}</T>
+            <View style={{ alignSelf: assistantSide, borderRadius: 18, borderTopLeftRadius: 5 }} className="bg-secondary px-4 py-3">
+              <T className="text-[13px] text-muted-foreground">{t("assistant.thinking")}</T>
             </View>
           ) : null}
         </ScrollView>
 
-        <View className="flex-row items-center gap-2 border-t border-border/60 bg-background px-margin py-3">
+        <View className="flex-row items-center gap-2 border-t-hairline border-border bg-card px-margin py-3">
           <TextInput
             value={input}
             onChangeText={setInput}
             placeholder={t("assistant.placeholder")}
             placeholderTextColor={c.mutedForeground}
-            onSubmitEditing={ask}
+            onSubmitEditing={() => ask()}
             returnKeyType="send"
             className="h-11 flex-1 rounded-full bg-secondary px-4 text-[14px] text-foreground"
             style={{ textAlign: isRtl ? "right" : "left" }}
@@ -120,10 +140,10 @@ export default function AssistantScreen() {
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={t("assistant.send")}
-            onPress={ask}
+            onPress={() => ask()}
             disabled={!input.trim() || busy}
             className="h-11 w-11 items-center justify-center rounded-full active:opacity-70"
-            style={{ backgroundColor: input.trim() && !busy ? "#5b6ee1" : c.secondary, transform: [{ scaleX: isRtl ? -1 : 1 }] }}
+            style={{ backgroundColor: input.trim() && !busy ? INDIGO : c.secondary, transform: [{ scaleX: isRtl ? -1 : 1 }] }}
           >
             <Icon name="paperplane" size={18} color={input.trim() && !busy ? "#fff" : c.mutedForeground} />
           </Pressable>

@@ -1,14 +1,18 @@
 import { router } from "expo-router";
 import { Pressable, StyleSheet, View } from "react-native";
 
-import { tr } from "@/lib/shop/i18n";
 import { tick } from "@/lib/haptics";
+import { tr } from "@/lib/shop/i18n";
 import { space } from "@/lib/theme";
 
 import { Icon } from "./Icon";
+import { T } from "./T";
+
+const INDIGO = "#5b6ee1";
 
 /**
- * The floating assistant bubble — always in the physical end corner above the tab bar,
+ * The floating assistant entry — a labelled pill (icon alone read as decoration
+ * and shoppers missed it). Always in the physical end corner above the tab bar,
  * opposite the scroll-top arrow so the two never collide.
  */
 export function AssistantFab({ bottom }: { bottom: number }) {
@@ -21,9 +25,12 @@ export function AssistantFab({ bottom }: { bottom: number }) {
           tick();
           router.push("/assistant");
         }}
-        style={({ pressed }) => [styles.btn, pressed && { opacity: 0.85, transform: [{ scale: 0.94 }] }]}
+        style={({ pressed }) => [styles.btn, pressed && { opacity: 0.9, transform: [{ scale: 0.95 }] }]}
       >
-        <Icon name="sparkles" size={22} color="#fff" />
+        <Icon name="sparkles" size={19} color="#fff" />
+        <T w="b" className="text-[14px] leading-[20px] text-white">
+          {tr("assistant.fab")}
+        </T>
       </Pressable>
     </View>
   );
@@ -32,16 +39,19 @@ export function AssistantFab({ bottom }: { bottom: number }) {
 const styles = StyleSheet.create({
   wrap: { position: "absolute", right: space.margin },
   btn: {
-    width: 52,
-    height: 52,
-    borderRadius: 26,
-    backgroundColor: "#5b6ee1",
+    flexDirection: "row",
     alignItems: "center",
-    justifyContent: "center",
-    shadowColor: "#5b6ee1",
-    shadowOpacity: 0.45,
-    shadowRadius: 12,
-    shadowOffset: { width: 0, height: 4 },
-    elevation: 8,
+    gap: 7,
+    height: 48,
+    paddingHorizontal: 16,
+    borderRadius: 24,
+    backgroundColor: INDIGO,
+    borderWidth: 1.5,
+    borderColor: "rgba(255,255,255,0.45)",
+    shadowColor: INDIGO,
+    shadowOpacity: 0.55,
+    shadowRadius: 14,
+    shadowOffset: { width: 0, height: 5 },
+    elevation: 10,
   },
 });
