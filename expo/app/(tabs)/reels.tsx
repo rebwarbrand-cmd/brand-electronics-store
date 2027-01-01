@@ -373,8 +373,8 @@ function ReelOverlay({ reel, liked, social, toggle }: {
           </T>
         </Pressable>
       </View>
-      <View className="overflow-hidden rounded-full" style={{ borderWidth: 1, borderColor: "rgba(255,255,255,0.3)", backgroundColor: "rgba(8,18,15,0.32)", shadowColor: "#000", shadowOpacity: 0.3, shadowRadius: 12, shadowOffset: { width: 0, height: 4 }, elevation: 6 }}>
-  <BlurView intensity={55} tint="dark" style={{ alignItems: "center", gap: 17, paddingHorizontal: 6, paddingVertical: 12 }}>
+      <View className="overflow-hidden rounded-full" style={{ borderWidth: 1, borderColor: "rgba(255,255,255,0.38)", backgroundColor: "rgba(255,255,255,0.08)", shadowColor: "#000", shadowOpacity: 0.3, shadowRadius: 12, shadowOffset: { width: 0, height: 4 }, elevation: 6 }}>
+  <BlurView intensity={28} tint="light" style={{ alignItems: "center", gap: 17, paddingHorizontal: 6, paddingVertical: 12 }}>
         <ReelAction
           icon="heart.fill"
           label={t("reel.like")}
@@ -412,7 +412,7 @@ function ReelAction({ icon, label, color, count, selected, onPress }: { icon: SF
       onPress={onPress}
       className="min-h-[48px] min-w-[48px] items-center justify-center active:opacity-60"
     >
-      <Animated.View style={{ transform: [{ scale }], shadowColor: "#000", shadowOpacity: 0.45, shadowRadius: 3.5, shadowOffset: { width: 0, height: 1.5 }, elevation: 4 }}>
+      <Animated.View style={{ transform: [{ scale }] }}>
         <Icon name={icon} size={27} color={color} />
       </Animated.View>
       {count !== undefined ? (
