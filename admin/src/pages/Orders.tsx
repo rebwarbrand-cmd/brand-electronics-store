@@ -152,7 +152,9 @@ function OrderCard({
 
   // Delivery form mirrors the row; saved back through the same atomic RPC.
   const [delivery, setDelivery] = useState<DeliveryInfo>(o.delivery ?? {});
-  useEffect(() => setDelivery(o.delivery ?? {}), [o.delivery]);
+  useEffect(() => {
+    setDelivery(o.delivery ?? {});
+  }, [o.delivery]);
   const setD = (k: keyof DeliveryInfo) => (e: React.ChangeEvent<HTMLInputElement>) => setDelivery((prev) => ({ ...prev, [k]: e.target.value }));
 
   const saveDelivery = () => {

@@ -34,7 +34,9 @@ export function Products() {
     listProducts().then(setProducts).catch((e) => setErr(e.message));
     listCategories().then(setCats).catch(() => {});
   };
-  useEffect(load, []);
+  useEffect(() => {
+    load();
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (!toast) return;
     const t = setTimeout(() => setToast(null), 2500);

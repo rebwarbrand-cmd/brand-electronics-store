@@ -15,7 +15,9 @@ export function Categories() {
   const load = () => {
     listCategories().then(setCats).catch((e) => setErr(e.message));
   };
-  useEffect(load, []);
+  useEffect(() => {
+    load();
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (!toast) return;
     const t = setTimeout(() => setToast(null), 2500);

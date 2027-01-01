@@ -23,7 +23,9 @@ apply(initial());
 
 export function useTheme(): { theme: Theme; toggle: () => void } {
   const [theme, setTheme] = useState<Theme>(initial);
-  useEffect(() => apply(theme), [theme]);
+  useEffect(() => {
+    apply(theme);
+  }, [theme]);
   const toggle = useCallback(() => {
     setTheme((t) => {
       const next = t === "dark" ? "light" : "dark";

@@ -21,7 +21,11 @@ export function Assistant() {
   const [offline, setOffline] = useState(false);
   const bottom = useRef<HTMLDivElement>(null);
 
-  useEffect(() => bottom.current?.scrollIntoView({ behavior: "smooth" }), [messages, busy]);
+  useEffect(() => {
+    // Block body matters: scrollIntoView returns a Promise in modern Chromium,
+    // and a concise-body effect would hand that Promise to React as its cleanup.
+    bottom.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages, busy]);
 
   const ask = async (text: string) => {
     const prompt = text.trim();

@@ -29,7 +29,9 @@ export function Content() {
     listProducts().then(setProducts).catch(() => {});
     listRecentComments().then(setComments).catch(() => setComments([]));
   };
-  useEffect(load, []);
+  useEffect(() => {
+    load();
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (!toast) return;
     const t = setTimeout(() => setToast(null), 2500);
