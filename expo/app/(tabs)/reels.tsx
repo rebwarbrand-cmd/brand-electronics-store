@@ -373,8 +373,8 @@ function ReelOverlay({ reel, liked, social, toggle }: {
           </T>
         </Pressable>
       </View>
-      <View className="overflow-hidden rounded-full" style={{ borderWidth: 1, borderColor: "rgba(255,255,255,0.38)", backgroundColor: "rgba(255,255,255,0.08)", shadowColor: "#000", shadowOpacity: 0.3, shadowRadius: 12, shadowOffset: { width: 0, height: 4 }, elevation: 6 }}>
-  <BlurView intensity={28} tint="light" style={{ alignItems: "center", gap: 17, paddingHorizontal: 6, paddingVertical: 12 }}>
+      <View className="overflow-hidden rounded-full" style={{ borderWidth: 1, borderColor: "rgba(255,255,255,0.3)", shadowColor: "#000", shadowOpacity: 0.3, shadowRadius: 12, shadowOffset: { width: 0, height: 4 }, elevation: 6 }}>
+  <BlurView intensity={20} tint="dark" style={{ alignItems: "center", gap: 17, paddingHorizontal: 6, paddingVertical: 12 }}>
         <ReelAction
           icon="heart.fill"
           label={t("reel.like")}
