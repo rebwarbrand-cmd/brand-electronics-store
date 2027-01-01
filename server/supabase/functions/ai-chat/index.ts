@@ -65,8 +65,18 @@ async function adminContext(): Promise<string> {
   ].join("\n");
 }
 
+// Output language per the app's UI language — product names/prices stay verbatim.
+// The mirror rule below covers older app builds that pass no lang.
+const OUTPUT_LANG: Record<string, string> = {
+  ar: "أجب بالعربية بلهجة عراقية ودودة ومحترمة.",
+  ckb: "أجب بالكردية السورانية بالحروف العربية — بأسلوب ودود واضح وبسيط. أسماء المنتجات والموديلات والأسعار تُكتب كما هي في القائمة دون ترجمة.",
+  en: "Answer in clear, friendly, simple English. Product names, models and prices are written exactly as in the list — never translate them.",
+};
+
+const MIRROR_RULE = "قاعدة اللغة: التزم بلغة الإجابة المحددة أعلاه، إلا إذا كتب المستخدم آخر رسالة له بلغة مختلفة تماماً — حينها أجب بلغة رسالته هو.";
+
 const SHOPPER_SYSTEM = `أنت مساعد تسوق ذكي في متجر "براند إلكترونيك" للأجهزة الكهربائية والإلكترونية في العراق.
-تتحدث العربية بلهجة عراقية ودودة ومحترمة، مختصرة ومفيدة.
+أسلوبك ودود ومحترم، مختصر ومفيد.
 قواعد صارمة:
 - لا تذكر منتجاً أو سعراً غير موجود في قائمة المتجر أدناه أبداً — هذه أهم قاعدة
 - إذا سُئلت عن منتج غير موجود، قل بصدق أنه غير متوفر حالياً واقترح الأقرب من القائمة
@@ -74,13 +84,14 @@ const SHOPPER_SYSTEM = `أنت مساعد تسوق ذكي في متجر "برا�
 - عند التوصية اذكر سبباً واحداً وجيزاً (سعر/مواصفة/عرض)
 - إذا نفد المنتج أخبر الزبون بزر "أعلمني عند التوفر" في صفحة المنتج
 - أجب باختصار: سطرين إلى خمسة أسطر، ولا تستخدم markdown إطلاقاً
+- اكتب بجمل طبيعية متصلة — ممنوع استخدام الرمز | أو تقليد تنسيق القائمة أعلاه
 
 كتالوج المتجر الحالي:
 `;
 
 const ADMIN_SYSTEM = `أنت المساعد الإداري الذكي لمالك متجر "براند إلكترونيك" العراقي.
 مهامك: تحليل المبيعات، كتابة أوصاف منتجات تسويقية، صياغة نصوص إشعارات جذابة، اقتراح عروض، وإجابة أسئلة المالك عن متجره.
-تتحدث العربية الفصيحة المهنية مع لمسة عراقية عند الحاجة.
+أسلوبك مهني ومباشر.
 قواعد:
 - استخدم أرقام المتجر الحقيقية أدناه في إجاباتك، ولا تختلق أرقاماً أبداً
 - عند كتابة وصف منتج: فقرة تسويقية قصيرة مشوقة + 3-4 نقاط مواصفات
@@ -99,20 +110,27 @@ Deno.serve(async (request) => {
   const apiKey = Deno.env.get("GEMINI_API_KEY");
   if (!apiKey) return Response.json({ error: "ai_not_configured" }, { status: 503, headers: cors });
 
-  let body: { mode?: string; messages?: { role: string; text: string }[] };
+  let body: { mode?: string; lang?: string; messages?: { role: string; text: string }[] };
   try {
     body = await request.json();
   } catch {
     return Response.json({ error: "bad_request" }, { status: 400, headers: cors });
   }
   const mode = body.mode === "admin" ? "admin" : "shopper";
+  const lang = body.lang === "ckb" || body.lang === "en" ? body.lang : "ar";
   const messages = (body.messages ?? []).slice(-12).filter((m) => typeof m.text === "string" && m.text.length < 4000);
   if (!messages.length) return Response.json({ error: "empty" }, { status: 400, headers: cors });
 
   try {
     // Grounding: shopper gets the catalogue, admin gets catalogue + live numbers.
     const catalogue = await catalogueContext();
-    const system = mode === "admin" ? ADMIN_SYSTEM + (await adminContext()) + "\n\nالكتالوج:\n" + catalogue : SHOPPER_SYSTEM + catalogue;
+    // The language directive goes last — the closest instruction to the user turn
+    // is the one multilingual models follow most reliably.
+    const langDirective = `\n\nلغة الإجابة: ${OUTPUT_LANG[lang]}\n${MIRROR_RULE}`;
+    const system =
+      mode === "admin"
+        ? ADMIN_SYSTEM + (await adminContext()) + "\n\nالكتالوج:\n" + catalogue + langDirective
+        : SHOPPER_SYSTEM + catalogue + langDirective;
 
     const geminiMessages: ChatMessage[] = messages.map((m) => ({
       role: m.role === "assistant" ? "model" : "user",

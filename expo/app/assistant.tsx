@@ -5,7 +5,7 @@ import { Icon } from "@/components/shop/Icon";
 import { ScreenHeader } from "@/components/shop/ScreenHeader";
 import { T } from "@/components/shop/T";
 import { userToken } from "@/lib/shop/identity";
-import { useI18n } from "@/lib/shop/i18n";
+import { langNow, useI18n } from "@/lib/shop/i18n";
 import { rtl } from "@/lib/shop/rtl";
 import { space, useThemeColors } from "@/lib/theme";
 
@@ -40,7 +40,7 @@ export default function AssistantScreen() {
           apikey: SUPABASE_KEY,
           Authorization: `Bearer ${token ?? SUPABASE_KEY}`,
         },
-        body: JSON.stringify({ mode: "shopper", messages: next.slice(-10) }),
+        body: JSON.stringify({ mode: "shopper", lang: langNow(), messages: next.slice(-10) }),
       });
       if (!res.ok) {
         const data = await res.json().catch(() => ({}));
