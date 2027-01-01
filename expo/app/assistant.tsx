@@ -134,7 +134,7 @@ export default function AssistantScreen() {
             placeholderTextColor={c.mutedForeground}
             onSubmitEditing={() => ask()}
             returnKeyType="send"
-            className="h-11 flex-1 rounded-full bg-secondary px-4 text-[14px] text-foreground"
+            className="h-11 flex-1 rounded-full border border-border bg-secondary px-4 text-[14px] text-foreground"
             style={{ textAlign: isRtl ? "right" : "left" }}
           />
           <Pressable

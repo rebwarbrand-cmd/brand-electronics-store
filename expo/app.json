@@ -30,7 +30,14 @@
     "plugins": [
       "./plugins/android-min-sdk",
       "expo-router",
-      "expo-notifications",
+      [
+        "expo-notifications",
+        {
+          "sounds": [
+            "assets/sounds/brand-chime.wav"
+          ]
+        }
+      ],
       "expo-asset",
       "expo-status-bar",
       "expo-web-browser",
@@ -44,10 +51,19 @@
           "action": "VIEW",
           "autoVerify": true,
           "data": [
-            { "scheme": "https", "host": "brand-electronic.pages.dev", "pathPrefix": "/product" },
-            { "scheme": "brandelectronic" }
+            {
+              "scheme": "https",
+              "host": "brand-electronic.pages.dev",
+              "pathPrefix": "/product"
+            },
+            {
+              "scheme": "brandelectronic"
+            }
           ],
-          "category": ["BROWSABLE", "DEFAULT"]
+          "category": [
+            "BROWSABLE",
+            "DEFAULT"
+          ]
         }
       ]
     },

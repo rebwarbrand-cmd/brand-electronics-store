@@ -1,5 +1,6 @@
 import type { BottomTabBarProps } from "expo-router/js-tabs";
 import { router } from "expo-router";
+import { LinearGradient } from "expo-linear-gradient";
 import { useEffect, useState } from "react";
 import { Pressable, View } from "react-native";
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from "react-native-reanimated";
@@ -14,7 +15,6 @@ import { hairline, useThemeColors } from "@/lib/theme";
 import { useToastClearance } from "@/lib/toast-clearance";
 
 import { Icon } from "./Icon";
-import { useLoop } from "./motion";
 import { T } from "./T";
 
 const BAR = 64;
@@ -122,13 +122,13 @@ export function ShopTabBar({ state, descriptors, emitter, navigateToTab }: Botto
   );
 }
 
-/** The raised offers button: a neon halo keeps breathing out of it and the flame sways. */
+/**
+ * The raised offers button: a static gradient jewel. The owner asked for zero motion —
+ * a control you aim at should never breathe, sway or drift — so the shape alone carries
+ * the energy: a tilted squircle in the neon-to-forest gradient with the flame cut white.
+ */
 function OffersButton({ label, onPress }: { label: string; onPress: () => void }) {
   const c = useThemeColors();
-  const halo = useLoop(1700, false);
-  const sway = useLoop(650);
-  const haloStyle = useAnimatedStyle(() => ({ opacity: 0.55 * (1 - halo.value), transform: [{ scale: 1 + 0.5 * halo.value }] }));
-  const flameStyle = useAnimatedStyle(() => ({ transform: [{ rotate: `${-9 + 18 * sway.value}deg` }, { scale: 1 + 0.08 * sway.value }] }));
   return (
     <Pressable
       accessibilityRole="link"
@@ -137,36 +137,57 @@ function OffersButton({ label, onPress }: { label: string; onPress: () => void }
       style={{ flex: 1, height: BAR + RAISE, alignItems: "center", justifyContent: "flex-end", paddingBottom: 5 }}
       className="active:opacity-80"
     >
-      <View style={{ width: CENTER, height: CENTER, alignItems: "center", justifyContent: "center" }}>
-        <Animated.View
-          pointerEvents="none"
-          style={[{ position: "absolute", width: CENTER, height: CENTER, borderRadius: CENTER / 2, backgroundColor: neon.fill }, haloStyle]}
-        />
-        <View
-          style={{
-            width: CENTER,
-            height: CENTER,
-            borderRadius: CENTER / 2,
-            backgroundColor: c.primary,
-            borderWidth: 4,
-            borderColor: c.card,
-            alignItems: "center",
-            justifyContent: "center",
-          }}
-        >
-          <Animated.View style={flameStyle}>
-            <Icon name="flame.fill" size={30} color={neon.fill} />
-          </Animated.View>
-        </View>
-        <View className="absolute rounded-full bg-neon px-inline" style={{ top: -2, right: -6 }}>
-          <T w="b" align="center" className="text-[11px] leading-[18px] text-neon-foreground">
-            %
+      {({ pressed }) => (
+        <>
+          <View style={{ width: CENTER, height: CENTER, alignItems: "center", justifyContent: "center" }}>
+            <View style={{ transform: [{ rotate: "-8deg" }, { scale: pressed ? 0.92 : 1 }] }}>
+              <LinearGradient
+                colors={["#3ddc84", "#1b7a5c"]}
+                start={{ x: 0.1, y: 0 }}
+                end={{ x: 0.9, y: 1 }}
+                style={{
+                  width: CENTER - 8,
+                  height: CENTER - 8,
+                  borderRadius: 19,
+                  borderWidth: 3,
+                  borderColor: c.card,
+                  alignItems: "center",
+                  justifyContent: "center",
+                  shadowColor: "#1b7a5c",
+                  shadowOpacity: 0.45,
+                  shadowRadius: 10,
+                  shadowOffset: { width: 0, height: 4 },
+                  elevation: 8,
+                }}
+              >
+                {/* glass crescent across the top — the static jewel's only shine */}
+                <View
+                  style={{
+                    position: "absolute",
+                    top: 2,
+                    left: 6,
+                    right: 6,
+                    height: (CENTER - 8) * 0.32,
+                    borderRadius: 14,
+                    backgroundColor: "rgba(255,255,255,0.22)",
+                  }}
+                />
+                <View style={{ transform: [{ rotate: "8deg" }] }}>
+                  <Icon name="flame.fill" size={27} color="#fff" />
+                </View>
+              </LinearGradient>
+            </View>
+            <View className="absolute rounded-full bg-neon px-inline" style={{ top: -2, right: -6 }}>
+              <T w="b" align="center" className="text-[11px] leading-[18px] text-neon-foreground">
+                %
+              </T>
+            </View>
+          </View>
+          <T w="b" align="center" numberOfLines={1} className="text-[12px] leading-[18px] text-primary">
+            {label}
           </T>
-        </View>
-      </View>
-      <T w="b" align="center" numberOfLines={1} className="text-[12px] leading-[18px] text-primary">
-        {label}
-      </T>
+        </>
+      )}
     </Pressable>
   );
 }
