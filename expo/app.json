@@ -17,6 +17,7 @@
       "requireFullScreen": true,
       "bundleIdentifier": "com.brandelectronic.app",
       "associatedDomains": [
+        "applinks:brandelectronic.store",
         "applinks:brand-electronic.pages.dev"
       ],
       "infoPlist": {
