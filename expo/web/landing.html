@@ -1,352 +1,573 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="ckb" dir="rtl">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
-<title>براند إلكترونيك — رانية | أجهزة بيتك الكهربائية</title>
-<meta name="description" content="براند إلكترونيك رانية — شاشات، ثلاجات، غسالات، طباخات وأفران من أفضل الماركات. توصيل سريع، دفع عند الاستلام، وضمان حقيقي." />
-<meta name="theme-color" content="#0c3527" />
-<meta property="og:title" content="براند إلكترونيك — رانية" />
-<meta property="og:description" content="كل أجهزة بيتك في مكان واحد — تسوّق من المتجر أو حمّل التطبيق" />
+<title>براند ئەلیکترۆنیک ڕانیە | ئامێرە کارەباییەکانی ناوماڵ</title>
+<meta name="description" content="نوێترین ئامێرە کارەباییەکانی ناوماڵ بە کوالێتی بەرز و گەرەنتی فەرمی، لە ڕانیە گەڕەکی نەورۆز." />
+<meta property="og:title" content="Brand Electronic Ranya" />
+<meta property="og:description" content="Home appliances showroom — Ranya, Nawroz quarter" />
 <meta property="og:image" content="/landing/storefront.jpg" />
-<meta property="og:type" content="website" />
 <link rel="icon" href="/landing/logo.jpg" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;800&family=Noto+Kufi+Arabic:wght@700&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@600;800&family=Vazirmatn:wght@100..900&display=swap" rel="stylesheet" />
 <style>
-  :root {
-    --forest: #0c3527; --emerald: #1b7a5c; --neon: #5ee08f; --ink: #0c2a1c;
-    --paper: #f7faf8; --card: #ffffff; --mut: #5b6f66; --line: #e2ece6;
-  }
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-  html { scroll-behavior: smooth; }
-  body { font-family: "Vazirmatn", system-ui, sans-serif; background: var(--paper); color: var(--ink); overflow-x: hidden; }
-  .display { font-family: "Noto Kufi Arabic", "Vazirmatn", sans-serif; font-weight: 700; }
-  .wrap { max-width: 1080px; margin-inline: auto; padding-inline: 22px; }
+:root {
+  --background: oklch(0.975 0.006 165);
+  --foreground: oklch(0.22 0.028 168);
+  --card: oklch(1 0 0);
+  --primary: oklch(0.52 0.095 166);
+  --secondary: oklch(0.935 0.022 165);
+  --muted-foreground: oklch(0.47 0.028 168);
+  --border: oklch(0.89 0.018 165);
+  --night: oklch(0.16 0.008 75);
+  --night-foreground: oklch(0.96 0.008 85);
+  --forest: oklch(0.4 0.082 163);
+  --forest-foreground: oklch(0.98 0.008 160);
+  --neon: oklch(0.85 0.19 152);
+  --neon-foreground: oklch(0.2 0.045 165);
+  --radius: 0.75rem;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: "Vazirmatn", system-ui, sans-serif;
+  line-height: 1.6;
+}
+h1, h2, h3, .display { font-family: "Noto Kufi Arabic", "Vazirmatn", sans-serif; text-wrap: balance; }
+img { display: block; max-width: 100%; }
+a { color: inherit; text-decoration: none; }
+ul { list-style: none; }
 
-  nav { position: fixed; inset-inline: 0; top: 0; z-index: 50; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); background: rgba(247,250,248,0.72); border-bottom: 1px solid var(--line); }
-  .navin { display: flex; align-items: center; gap: 12px; height: 64px; }
-  .navlogo { width: 38px; height: 38px; border-radius: 12px; object-fit: cover; box-shadow: 0 2px 10px rgba(12,53,39,.18); }
-  .navname { font-weight: 800; font-size: 17px; }
-  .spacer { flex: 1; }
-  .langs { display: flex; gap: 4px; background: #eaf2ed; border-radius: 999px; padding: 3px; }
-  .langs button { border: 0; background: transparent; font: inherit; font-weight: 700; font-size: 12.5px; padding: 5px 11px; border-radius: 999px; cursor: pointer; color: var(--mut); }
-  .langs button.on { background: #fff; color: var(--ink); box-shadow: 0 1px 5px rgba(0,0,0,.12); }
-  .navcta { background: var(--forest); color: #fff !important; padding: 9px 18px; border-radius: 999px; font-weight: 700; font-size: 13.5px; text-decoration: none; transition: transform .15s; }
-  .navcta:hover { transform: translateY(-1px); }
+/* ---------- header ---------- */
+.site-header {
+  position: sticky; top: 0; z-index: 40;
+  background: var(--night); color: var(--night-foreground);
+  border-bottom: 1px solid color-mix(in oklab, var(--night-foreground) 10%, transparent);
+}
+.site-header .wrap {
+  max-width: 72rem; margin: 0 auto; padding: 0.7rem 1rem;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.5rem;
+}
+.brand-lockup { display: flex; align-items: center; gap: 0.7rem; min-width: 0; }
+.brand-lockup img { width: 44px; height: 44px; border-radius: 999px; flex-shrink: 0; }
+.brand-lockup .name { font-family: "Noto Kufi Arabic", "Vazirmatn", sans-serif; font-weight: 800; font-size: 0.9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.header-tail { margin-inline-start: auto; display: flex; align-items: center; gap: 0.6rem; flex-shrink: 0; }
+.lang-group {
+  display: flex; border-radius: 999px; overflow: hidden;
+  border: 1px solid color-mix(in oklab, var(--night-foreground) 20%, transparent);
+  font-size: 0.72rem;
+}
+.lang-group button {
+  appearance: none; border: 0; background: transparent; cursor: pointer;
+  color: color-mix(in oklab, var(--night-foreground) 70%, transparent);
+  padding: 0.35rem 0.7rem; font: inherit; transition: background 0.15s, color 0.15s;
+}
+.lang-group button.active { background: var(--neon); color: var(--neon-foreground); font-weight: 700; }
+.store-cta {
+  display: inline-flex; align-items: center; gap: 0.45rem;
+  background: var(--neon); color: var(--neon-foreground);
+  font-weight: 800; font-size: 0.82rem;
+  padding: 0.5rem 1rem; border-radius: 999px;
+  transition: transform 0.15s, box-shadow 0.15s;
+  box-shadow: 0 0 0 color-mix(in oklab, var(--neon) 0%, transparent);
+}
+.store-cta:hover { transform: translateY(-1px); box-shadow: 0 6px 20px color-mix(in oklab, var(--neon) 35%, transparent); }
 
-  .hero { position: relative; margin-top: 64px; background: linear-gradient(135deg, #0c3527 0%, #155c44 55%, #1b7a5c 100%); color: #fff; overflow: hidden; }
-  .ghost { position: absolute; top: -70px; inset-inline-start: -30px; font-size: 340px; line-height: 1; font-weight: 800; opacity: .055; transform: rotate(-12deg); pointer-events: none; user-select: none; font-family: "Noto Kufi Arabic", sans-serif; }
-  .heroin { position: relative; display: grid; grid-template-columns: 1.15fr .85fr; gap: 34px; align-items: center; padding-top: 74px; padding-bottom: 84px; }
-  .kicker { display: inline-flex; align-items: center; gap: 8px; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.22); border-radius: 999px; padding: 6px 14px; font-size: 13px; font-weight: 500; }
-  .kicker .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--neon); }
-  h1.display { font-size: clamp(34px, 5.4vw, 56px); line-height: 1.28; margin-top: 20px; }
-  h1 .hl { color: var(--neon); }
-  .sub { margin-top: 16px; font-size: clamp(15px, 2vw, 18px); line-height: 1.9; color: rgba(255,255,255,.82); max-width: 34em; }
-  .ctas { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
-  .btn { display: inline-flex; align-items: center; gap: 9px; padding: 14px 26px; border-radius: 999px; font-weight: 800; font-size: 15.5px; text-decoration: none; transition: transform .15s, box-shadow .15s; }
-  .btn:hover { transform: translateY(-2px); }
-  .btn-main { background: var(--neon); color: var(--ink); box-shadow: 0 8px 24px rgba(94,224,143,.35); }
-  .btn-ghost { background: rgba(255,255,255,.12); color: #fff; border: 1px solid rgba(255,255,255,.3); backdrop-filter: blur(6px); }
-  .btn svg { flex: none; }
+/* ---------- hero ---------- */
+.hero { background: var(--night); color: var(--night-foreground); }
+.hero .intro { max-width: 56rem; margin: 0 auto; padding: 3rem 1rem 2rem; text-align: center; }
+.led-bar {
+  height: 3px; width: 4rem; border-radius: 999px; margin: 0 auto;
+  background: var(--neon); box-shadow: 0 0 14px var(--neon);
+}
+.hero h1 { margin-top: 1.4rem; font-weight: 800; font-size: 1.85rem; line-height: 1.55; }
+@media (min-width: 768px) { .hero h1 { font-size: 3rem; line-height: 1.45; } }
+.hero .sub { margin: 1rem auto 0; max-width: 36rem; font-size: 1rem; line-height: 2; color: color-mix(in oklab, var(--night-foreground) 75%, transparent); }
+.hero .ctas { margin-top: 2rem; display: flex; flex-wrap: wrap; justify-content: center; gap: 0.75rem; }
+.btn {
+  display: inline-flex; align-items: center; gap: 0.5rem;
+  font-weight: 800; font-size: 1rem; padding: 0.85rem 1.6rem; border-radius: 999px;
+  transition: transform 0.15s, box-shadow 0.15s, background 0.15s;
+}
+.btn:hover { transform: translateY(-1px); }
+.btn-neon { background: var(--neon); color: var(--neon-foreground); box-shadow: 0 0 24px color-mix(in oklab, var(--neon) 30%, transparent); }
+.btn-ondark {
+  background: color-mix(in oklab, var(--night-foreground) 10%, transparent);
+  color: var(--night-foreground);
+  border: 1px solid color-mix(in oklab, var(--night-foreground) 25%, transparent);
+}
+.btn-ondark:hover { background: color-mix(in oklab, var(--night-foreground) 16%, transparent); }
+.hero .storefront { width: 100%; height: auto; margin: 0 auto; }
+.hero .storefront-wrap { margin-top: 2.5rem; }
 
-  .collage { position: relative; height: 380px; }
-  .float-card { position: absolute; background: #fff; border-radius: 22px; padding: 12px; box-shadow: 0 18px 44px rgba(0,0,0,.28); animation: bob 6s ease-in-out infinite; }
-  .float-card img { width: 100%; height: 100%; object-fit: contain; border-radius: 14px; }
-  .fc1 { width: 168px; height: 168px; top: 8px; inset-inline-start: 14px; animation-delay: 0s; }
-  .fc2 { width: 138px; height: 138px; top: 128px; inset-inline-start: 172px; animation-delay: -2s; }
-  .fc3 { width: 118px; height: 118px; top: 238px; inset-inline-start: 40px; animation-delay: -4s; }
-  @keyframes bob { 0%,100% { transform: translateY(0) rotate(var(--r,0deg)); } 50% { transform: translateY(-13px) rotate(var(--r,0deg)); } }
-  .ring { position: absolute; border: 1.5px dashed rgba(255,255,255,.18); border-radius: 50%; pointer-events: none; }
-  .r1 { width: 300px; height: 300px; top: 30px; inset-inline-start: 60px; }
-  .r2 { width: 380px; height: 380px; top: -8px; inset-inline-start: 20px; }
+/* ---------- brands marquee ---------- */
+.brands { border-bottom: 1px solid var(--border); background: var(--card); }
+.brands .label { padding: 1.2rem 1rem 0; text-align: center; font-size: 0.85rem; font-weight: 600; color: var(--muted-foreground); }
+.marquee {
+  margin-top: 0.7rem; overflow: hidden; direction: ltr;
+  background: color-mix(in oklab, var(--primary) 10%, transparent);
+  padding: 0.65rem 0;
+  -webkit-mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
+  mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
+}
+.marquee-track { display: flex; width: max-content; }
+.marquee-track ul { display: flex; align-items: center; column-gap: 2.5rem; padding-inline-end: 2.5rem; }
+.marquee-track li { white-space: nowrap; font-size: 1.1rem; font-weight: 800; letter-spacing: 0.03em; color: color-mix(in oklab, var(--foreground) 70%, transparent); }
 
-  .feats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: -46px; position: relative; z-index: 5; }
-  .feat { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 20px 16px; box-shadow: 0 10px 30px rgba(12,53,39,.07); }
-  .feat .ic { width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; color: #fff; margin-bottom: 12px; }
-  .feat b { display: block; font-size: 15px; margin-bottom: 5px; }
-  .feat span { font-size: 13px; line-height: 1.75; color: var(--mut); }
+/* ---------- sections ---------- */
+.section { max-width: 72rem; margin: 0 auto; padding: 4rem 1rem; }
+@media (min-width: 768px) { .section { padding: 5.5rem 1rem; } }
+.section-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1rem; }
+.section h2 { font-size: 1.5rem; font-weight: 800; line-height: 1.8; }
+@media (min-width: 768px) { .section h2 { font-size: 1.9rem; } }
+.section .sub { margin-top: 0.4rem; color: var(--muted-foreground); }
+.btn-outline {
+  display: inline-flex; align-items: center; gap: 0.45rem;
+  border: 1px solid var(--border); border-radius: 999px;
+  padding: 0.55rem 1.2rem; font-weight: 700; font-size: 0.9rem;
+  transition: background 0.15s;
+}
+.btn-outline:hover { background: var(--secondary); }
 
-  section { padding-block: 64px; }
-  .secttl { font-size: clamp(24px, 3.4vw, 32px); margin-bottom: 8px; }
-  .secsub { color: var(--mut); font-size: 15px; margin-bottom: 30px; }
-  .cats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
-  .cat { position: relative; overflow: hidden; border-radius: 20px; min-height: 118px; padding: 18px; color: #fff; text-decoration: none; display: flex; flex-direction: column; justify-content: flex-end; transition: transform .16s; }
-  .cat:hover { transform: translateY(-3px) scale(1.012); }
-  .cat::before { content: ""; position: absolute; inset: 0; background: linear-gradient(140deg, var(--c1), var(--c2)); }
-  .cat::after { content: ""; position: absolute; top: 0; inset-inline: 0; height: 1.5px; background: rgba(255,255,255,.35); }
-  .cat .cn { position: relative; font-weight: 800; font-size: 17px; text-shadow: 0 1px 8px rgba(0,0,0,.2); }
-  .cat .cc { position: relative; font-size: 12.5px; opacity: .82; }
-  .cat .bigic { position: absolute; top: 10px; inset-inline-end: 12px; opacity: .3; }
+/* categories */
+.cat-grid { margin-top: 2rem; display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.75rem; }
+@media (min-width: 768px) { .cat-grid { grid-template-columns: repeat(3, 1fr); gap: 1.25rem; } }
+.cat-card { position: relative; display: block; overflow: hidden; border-radius: 1rem; background: var(--night); }
+.cat-card img { aspect-ratio: 3/4; width: 100%; object-fit: cover; object-position: top; transition: transform 0.5s; }
+.cat-card:hover img { transform: scale(1.05); }
+@media (prefers-reduced-motion: reduce) { .cat-card img { transition: none; } }
+.cat-card .caption {
+  position: absolute; inset-inline: 0; bottom: 0;
+  padding: 3rem 1rem 1rem;
+  background: linear-gradient(to top, var(--night), color-mix(in oklab, var(--night) 85%, transparent) 55%, transparent);
+  color: var(--night-foreground);
+  font-family: "Noto Kufi Arabic", "Vazirmatn", sans-serif;
+  font-weight: 600; font-size: 0.88rem;
+}
+@media (min-width: 768px) { .cat-card .caption { font-size: 1.1rem; } }
 
-  .appband { position: relative; overflow: hidden; border-radius: 28px; background: linear-gradient(130deg, #131a2e, #3730a3 55%, #6366f1); color: #fff; padding: 46px 40px; display: grid; grid-template-columns: 1.2fr .8fr; gap: 30px; align-items: center; }
-  .appband::after { content: "\2726"; position: absolute; bottom: -60px; inset-inline-end: -20px; font-size: 220px; opacity: .07; line-height: 1; }
-  .appband h2 { font-size: clamp(22px, 3vw, 30px); line-height: 1.5; }
-  .appband p { margin-top: 12px; color: rgba(255,255,255,.8); line-height: 1.9; font-size: 14.5px; }
-  .appctas { display: flex; flex-direction: column; gap: 12px; }
-  .appbtn { display: flex; align-items: center; gap: 12px; background: #fff; color: var(--ink); border-radius: 16px; padding: 13px 18px; text-decoration: none; font-weight: 800; transition: transform .15s; }
-  .appbtn:hover { transform: translateY(-2px); }
-  .appbtn small { display: block; font-weight: 500; font-size: 11.5px; color: var(--mut); }
-  .appbtn .big { font-size: 15px; }
-  .appbtn.soon { background: rgba(255,255,255,.1); color: rgba(255,255,255,.65); border: 1px dashed rgba(255,255,255,.3); cursor: default; }
-  .appbtn.soon:hover { transform: none; }
+/* showroom wall */
+.showroom-wall {
+  background-color: var(--forest);
+  background-image: repeating-linear-gradient(
+    90deg,
+    transparent 0 118px,
+    color-mix(in oklab, var(--neon) 14%, transparent) 118px 130px,
+    color-mix(in oklab, var(--neon) 80%, transparent) 130px 132px,
+    color-mix(in oklab, var(--neon) 14%, transparent) 132px 144px,
+    transparent 144px 180px
+  );
+  color: var(--forest-foreground);
+}
+.showroom-wall .inner { max-width: 72rem; margin: 0 auto; padding: 4rem 1rem; }
+@media (min-width: 768px) { .showroom-wall .inner { padding: 5rem 1rem; } }
+.why-card { border-radius: 1.5rem; background: var(--forest); padding: 1.5rem; box-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.35); border: 1px solid color-mix(in oklab, var(--forest-foreground) 12%, transparent); }
+@media (min-width: 768px) { .why-card { padding: 2.5rem; } }
+.why-card h2 { font-size: 1.5rem; font-weight: 800; }
+@media (min-width: 768px) { .why-card h2 { font-size: 1.9rem; } }
+.why-grid { margin-top: 2rem; display: grid; gap: 2rem; }
+@media (min-width: 768px) { .why-grid { grid-template-columns: repeat(3, 1fr); } }
+.why-item svg { width: 36px; height: 36px; color: var(--neon); }
+.why-item h3 { margin-top: 0.7rem; font-size: 1.1rem; font-weight: 600; }
+.why-item p { margin-top: 0.2rem; line-height: 1.8; color: color-mix(in oklab, var(--forest-foreground) 80%, transparent); font-size: 0.95rem; }
+.followers {
+  margin-top: 2.5rem; padding-top: 2rem;
+  border-top: 1px solid color-mix(in oklab, var(--forest-foreground) 20%, transparent);
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; text-align: center;
+}
+.followers bdi { display: block; direction: ltr; font-size: 1.5rem; font-weight: 800; }
+@media (min-width: 768px) { .followers bdi { font-size: 2.25rem; } }
+.followers a:hover bdi { color: var(--neon); }
+.followers .who { margin-top: 0.2rem; display: block; font-size: 0.72rem; color: color-mix(in oklab, var(--forest-foreground) 75%, transparent); }
+@media (min-width: 768px) { .followers .who { font-size: 0.88rem; } }
 
-  .show { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; align-items: stretch; }
-  .showimg { border-radius: 24px; overflow: hidden; box-shadow: 0 14px 36px rgba(12,53,39,.16); min-height: 260px; }
-  .showimg img { width: 100%; height: 100%; object-fit: cover; }
-  .showcard { background: var(--card); border: 1px solid var(--line); border-radius: 24px; padding: 30px; display: flex; flex-direction: column; gap: 16px; justify-content: center; }
-  .inforow { display: flex; align-items: flex-start; gap: 12px; font-size: 14.5px; line-height: 1.8; }
-  .inforow .ic { flex: none; width: 38px; height: 38px; border-radius: 12px; background: #eaf5ef; display: grid; place-items: center; color: var(--emerald); }
-  .socs { display: flex; gap: 10px; margin-top: 6px; flex-wrap: wrap; }
-  .soc { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--line); background: #fff; padding: 9px 15px; border-radius: 999px; font-size: 13px; font-weight: 700; text-decoration: none; color: var(--ink); transition: transform .15s; }
-  .soc:hover { transform: translateY(-2px); border-color: var(--emerald); }
+/* reels */
+.reels-row { margin-top: 2rem; display: flex; gap: 1rem; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 0.5rem; }
+@media (min-width: 640px) { .reels-row { display: grid; grid-template-columns: repeat(3, 1fr); overflow: visible; } }
+.reels-row li { width: 75%; flex-shrink: 0; scroll-snap-align: start; }
+@media (min-width: 640px) { .reels-row li { width: auto; } }
+.reel-card { position: relative; display: block; overflow: hidden; border-radius: 1rem; background: var(--night); }
+.reel-card img { aspect-ratio: 9/16; width: 100%; object-fit: cover; }
+.reel-card .play {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+}
+.reel-card .play span {
+  display: flex; width: 56px; height: 56px; align-items: center; justify-content: center;
+  border-radius: 999px; background: color-mix(in oklab, var(--night) 70%, transparent);
+  color: var(--night-foreground); transition: background 0.15s, color 0.15s;
+}
+.reel-card:hover .play span { background: var(--neon); color: var(--neon-foreground); }
+.reel-card .meta {
+  position: absolute; inset-inline: 0; bottom: 0;
+  background: color-mix(in oklab, var(--night) 80%, transparent);
+  padding: 0.7rem 1rem; color: var(--night-foreground);
+}
+.reel-card .meta .t { display: block; font-family: "Noto Kufi Arabic", "Vazirmatn", sans-serif; font-weight: 600; font-size: 0.88rem; }
+.reel-card .meta .w { display: block; font-size: 0.72rem; color: color-mix(in oklab, var(--night-foreground) 70%, transparent); }
 
-  footer { border-top: 1px solid var(--line); padding-block: 26px; text-align: center; color: var(--mut); font-size: 13px; }
+/* visit */
+.visit { border-top: 1px solid var(--border); background: var(--secondary); }
+.visit .inner { max-width: 72rem; margin: 0 auto; padding: 3rem 1rem; display: flex; flex-direction: column; gap: 1.25rem; }
+@media (min-width: 768px) { .visit .inner { flex-direction: row; align-items: center; justify-content: space-between; } }
+.visit h2 { font-size: 1.5rem; font-weight: 800; }
+.visit address { margin-top: 0.5rem; font-style: normal; display: flex; align-items: flex-start; gap: 0.5rem; line-height: 1.8; color: var(--muted-foreground); }
+.visit address svg { margin-top: 0.25rem; width: 20px; height: 20px; flex-shrink: 0; color: var(--primary); }
+.btn-primary { background: var(--primary); color: oklch(0.99 0.003 165); }
+.btn-primary:hover { box-shadow: 0 8px 22px color-mix(in oklab, var(--primary) 35%, transparent); }
 
-  @media (max-width: 860px) {
-    .heroin { grid-template-columns: 1fr; padding-top: 54px; padding-bottom: 66px; }
-    .collage { height: 300px; order: -1; margin-top: -10px; }
-    .fc1 { width: 132px; height: 132px; inset-inline-start: 8%; }
-    .fc2 { width: 112px; height: 112px; top: 108px; inset-inline-start: 52%; }
-    .fc3 { width: 96px; height: 96px; top: 200px; inset-inline-start: 18%; }
-    .feats { grid-template-columns: repeat(2, 1fr); }
-    .cats { grid-template-columns: repeat(2, 1fr); }
-    .appband { grid-template-columns: 1fr; padding: 34px 24px; }
-    .show { grid-template-columns: 1fr; }
-  }
-  @media (max-width: 480px) {
-    .cats { grid-template-columns: 1fr 1fr; gap: 10px; }
-    .cat { min-height: 100px; }
-    .feats { grid-template-columns: 1fr 1fr; gap: 10px; }
-  }
+/* footer */
+.site-footer { background: var(--night); color: color-mix(in oklab, var(--night-foreground) 65%, transparent); }
+.site-footer .inner { max-width: 72rem; margin: 0 auto; padding: 2rem 1rem; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; font-size: 0.85rem; }
+.socials { display: flex; gap: 0.6rem; }
+.socials a {
+  display: flex; width: 38px; height: 38px; align-items: center; justify-content: center;
+  border-radius: 999px; border: 1px solid color-mix(in oklab, var(--night-foreground) 20%, transparent);
+  color: color-mix(in oklab, var(--night-foreground) 80%, transparent);
+  transition: color 0.15s, border-color 0.15s;
+}
+.socials a:hover { color: var(--neon); border-color: var(--neon); }
+.socials svg { width: 17px; height: 17px; }
 </style>
 </head>
 <body>
 
-<nav>
-  <div class="wrap navin">
-    <img class="navlogo" src="/landing/logo.jpg" alt="براند" />
-    <span class="navname" data-t="brand"></span>
-    <span class="spacer"></span>
-    <div class="langs" id="langs">
-      <button data-lang="ckb">کوردی</button>
-      <button data-lang="ar">عربي</button>
-      <button data-lang="en">EN</button>
-    </div>
-    <a class="navcta" href="/categories" data-t="navCta"></a>
-  </div>
-</nav>
-
-<header class="hero">
-  <div class="ghost">%</div>
-  <div class="wrap heroin">
-    <div>
-      <span class="kicker"><span class="dot"></span><span data-t="kick"></span></span>
-      <h1 class="display" data-t-html="h1"></h1>
-      <p class="sub" data-t="sub"></p>
-      <div class="ctas">
-        <a class="btn btn-main" href="/categories">
-          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6h15l-1.5 9h-12z"/><path d="M6 6L5 3H2"/><circle cx="9" cy="20" r="1.6"/><circle cx="17" cy="20" r="1.6"/></svg>
-          <span data-t="cta1"></span>
-        </a>
-        <a class="btn btn-ghost" href="#app">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M17.05 20.28c-.98.95-2.05.8-3.08.35-1.09-.46-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8.78-.06 2.05-.9 3.55-.81 1.45.12 2.55.68 3.27 1.72-3.01 1.8-2.5 5.77.53 6.96-.63 1.67-1.45 3.32-2.43 4.3zM12.03 7.25c-.15-2.23 1.66-4.07 3.74-4.25.29 2.58-2.34 4.5-3.74 4.25z"/></svg>
-          <span data-t="cta2"></span>
-        </a>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand-lockup" href="/">
+      <img src="/landing/logo.jpg" alt="" width="44" height="44" />
+      <span class="name" data-i18n="name">براند ئەلیکترۆنیک ڕانیە</span>
+    </a>
+    <div class="header-tail">
+      <div class="lang-group" role="group" aria-label="language">
+        <button type="button" data-lang="ku" class="active">کوردی</button>
+        <button type="button" data-lang="ar">عربي</button>
+        <button type="button" data-lang="en">EN</button>
       </div>
-    </div>
-    <div class="collage">
-      <div class="ring r1"></div><div class="ring r2"></div>
-      <div class="float-card fc1" style="--r:-3deg"><img src="/landing/tv.jpg" alt="" /></div>
-      <div class="float-card fc2" style="--r:2.5deg"><img src="/landing/fridge.jpg" alt="" /></div>
-      <div class="float-card fc3" style="--r:-2deg"><img src="/landing/washer.jpg" alt="" /></div>
+      <a class="store-cta" href="/categories">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>
+        <span data-i18n="storeCta">فرۆشگا</span>
+      </a>
     </div>
   </div>
 </header>
 
-<div class="wrap">
-  <div class="feats" id="feats"></div>
-</div>
-
-<section class="wrap">
-  <h2 class="display secttl" data-t="catsTtl"></h2>
-  <p class="secsub" data-t="catsSub"></p>
-  <div class="cats" id="cats"></div>
+<section class="hero">
+  <div class="intro">
+    <div class="led-bar"></div>
+    <h1 data-i18n="hero.title">هەموو پێداویستییە کارەباییەکانی ماڵ، لە یەک شوێن</h1>
+    <p class="sub" data-i18n="hero.subtitle">نوێترین ئامێرە کارەباییەکانی ناوماڵ بە کوالێتی بەرز و گەرەنتی فەرمی.</p>
+    <div class="ctas">
+      <a class="btn btn-neon" href="https://wa.me/9647501740030" target="_blank" rel="noopener noreferrer">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>
+        <span data-i18n="whatsapp">پەیوەندی بە واتساپ</span>
+      </a>
+      <a class="btn btn-ondark" href="/categories">
+        <span data-i18n="hero.browse">بینینی بەشەکان</span>
+      </a>
+    </div>
+  </div>
+  <div class="storefront-wrap">
+    <img class="storefront" src="/landing/storefront.jpg" alt="storefront" width="1200" height="532" fetchpriority="high" />
+  </div>
 </section>
 
-<section class="wrap" id="app">
-  <div class="appband">
+<section class="brands" aria-label="brands">
+  <div class="label" data-i18n="brandsTitle">مارکەکان لە فرۆشگاکەمان</div>
+  <div class="marquee" id="marquee">
+    <div class="marquee-track" id="marquee-track"></div>
+  </div>
+</section>
+
+<section class="section" id="categories">
+  <div class="section-head">
     <div>
-      <h2 class="display" data-t="appTtl"></h2>
-      <p data-t="appSub"></p>
+      <h2 data-i18n="categoriesTitle">چیت بۆ ماڵەکەت دەوێت؟</h2>
+      <p class="sub" data-i18n="categoriesSubtitle">بەشێک هەڵبژێرە، یان وەرە لە پێشانگاکەدا بە چاوی خۆت بیبینە.</p>
     </div>
-    <div class="appctas">
-      <a class="appbtn" href="https://testflight.apple.com/join" id="tfbtn">
-        <svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor"><path d="M17.05 20.28c-.98.95-2.05.8-3.08.35-1.09-.46-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8.78-.06 2.05-.9 3.55-.81 1.45.12 2.55.68 3.27 1.72-3.01 1.8-2.5 5.77.53 6.96-.63 1.67-1.45 3.32-2.43 4.3zM12.03 7.25c-.15-2.23 1.66-4.07 3.74-4.25.29 2.58-2.34 4.5-3.74 4.25z"/></svg>
-        <span><small data-t="tfSmall"></small><span class="big" data-t="tfBig"></span></span>
-      </a>
-      <div class="appbtn soon">
-        <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><path d="M3.6 2.3l10.3 9.7-10.3 9.7c-.4-.2-.6-.7-.6-1.3V3.5c0-.5.2-1 .6-1.2zm12.2 7.9L5.4 2l8.5 4.8 1.9 3.4zm2.9 1.2c.6.4.6 1 0 1.4l-2.4 1.4-2.1-2.2 2.1-2.2 2.4 1.6zm-9.4 8.4l6.5-3.7-1.9-1.9L5.4 22l3.9-2.2z"/></svg>
-        <span><small data-t="gpSmall"></small><span class="big" data-t="gpBig"></span></span>
-      </div>
+    <a class="btn-outline" href="/categories" data-i18n="allCategories">هەموو بەشەکان</a>
+  </div>
+  <ul class="cat-grid" id="cat-grid"></ul>
+</section>
+
+<section class="showroom-wall">
+  <div class="inner">
+    <div class="why-card">
+      <h2 data-i18n="why.title">بۆچی براند؟</h2>
+      <ul class="why-grid" id="why-grid"></ul>
+      <ul class="followers">
+        <li><a href="https://www.instagram.com/brand_electronic_ranya/" target="_blank" rel="noopener noreferrer"><bdi>20K+</bdi><span class="who"><span data-i18n="followers">فۆڵۆوەر</span> · Instagram</span></a></li>
+        <li><a href="https://www.tiktok.com/@brand.electronic.ranya" target="_blank" rel="noopener noreferrer"><bdi>20K+</bdi><span class="who"><span data-i18n="followers">فۆڵۆوەر</span> · TikTok</span></a></li>
+        <li><a href="https://www.facebook.com/brandelectronicranya/" target="_blank" rel="noopener noreferrer"><bdi>14K+</bdi><span class="who"><span data-i18n="followers">فۆڵۆوەر</span> · Facebook</span></a></li>
+      </ul>
     </div>
   </div>
 </section>
 
-<section class="wrap">
-  <h2 class="display secttl" data-t="showTtl"></h2>
-  <p class="secsub" data-t="showSub"></p>
-  <div class="show">
-    <div class="showimg"><img src="/landing/storefront.jpg" alt="براند إلكترونيك — المعرض" /></div>
-    <div class="showcard">
-      <div class="inforow">
-        <span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-5.5-7-11a7 7 0 1 1 14 0c0 5.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/></svg></span>
-        <span data-t="addr"></span>
-      </div>
-      <div class="inforow">
-        <span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 2 .7 2.9a2 2 0 0 1-.5 2.1L8 10a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.9.6 2.9.7a2 2 0 0 1 1.7 2z"/></svg></span>
-        <span dir="ltr">+964 750 174 0030</span>
-      </div>
-      <div class="socs">
-        <a class="soc" href="https://www.instagram.com/brand_electronic_ranya/" target="_blank" rel="noopener">Instagram · 20K</a>
-        <a class="soc" href="https://www.tiktok.com/@brand.electronic.ranya" target="_blank" rel="noopener">TikTok · 20K</a>
-        <a class="soc" href="https://www.facebook.com/brandelectronicranya/" target="_blank" rel="noopener">Facebook · 14K</a>
-      </div>
-      <a class="btn btn-main" style="align-self:flex-start" href="https://maps.app.goo.gl/N6kaseRKRzmcbtyy6" target="_blank" rel="noopener">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-5.5-7-11a7 7 0 1 1 14 0c0 5.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/></svg>
-        <span data-t="mapCta"></span>
-      </a>
+<section class="section">
+  <h2 data-i18n="reels.title">لە ناو پێشانگاکەوە</h2>
+  <p class="sub" data-i18n="reels.subtitle">نوێترین ئامێر و ئۆفەرەکان لە ڤیدیۆکانماندا ببینە.</p>
+  <ul class="reels-row" id="reels-row"></ul>
+</section>
+
+<section class="visit">
+  <div class="inner">
+    <div>
+      <h2 data-i18n="visit.title">سەردانمان بکە لە ڕانیە</h2>
+      <address>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg>
+        <span data-i18n="visit.address">ڕانیە، گەڕەکی نەورۆز، دوو سایدی سەرەکی، خوار فەرمانی بەقاڵ</span>
+      </address>
     </div>
+    <a class="btn btn-primary" href="https://maps.app.goo.gl/N6kaseRKRzmcbtyy6" target="_blank" rel="noopener noreferrer">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg>
+      <span data-i18n="visit.directions">ڕێگای گەیشتن</span>
+    </a>
   </div>
 </section>
 
-<footer>
-  <div class="wrap"><span data-t="foot"></span> © 2027</div>
+<footer class="site-footer">
+  <div class="inner">
+    <span>© <span id="year">2026</span> <span data-i18n="name">براند ئەلیکترۆنیک ڕانیە</span> — <span data-i18n="rights">هەموو مافەکان پارێزراون</span></span>
+    <div class="socials">
+      <a href="https://www.instagram.com/brand_electronic_ranya/" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="20" x="2" y="2" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/></svg></a>
+      <a href="https://www.tiktok.com/@brand.electronic.ranya" target="_blank" rel="noopener noreferrer" aria-label="TikTok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5"/></svg></a>
+      <a href="https://www.facebook.com/brandelectronicranya/" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg></a>
+      <a href="https://wa.me/9647501740030" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg></a>
+    </div>
+  </div>
 </footer>
 
 <script>
-const T = {
-  ar: {
-    brand: "براند إلكترونيك", navCta: "تصفح المتجر", kick: "معرض أجهزة منزلية — رانية، حي نوروز",
-    h1: "كل أجهزة بيتك، <span class='hl'>بأفضل الأسعار</span> في مكان واحد",
-    sub: "شاشات وثلاجات وغسالات وطباخات من سامسونج وإل جي وهايسنس وهيتاشي — مع توصيل سريع، دفع عند الاستلام، وضمان حقيقي تثق به.",
-    cta1: "تصفح المتجر", cta2: "حمّل التطبيق",
-    catsTtl: "تسوّق حسب القسم", catsSub: "ستة أقسام تغطي كل زاوية من بيتك",
-    appTtl: "تطبيق براند — تجربة تسوق أسرع وأذكى",
-    appSub: "إشعارات العروض لحظة نزولها، مساعد ذكي يجيب عن أسئلتك بثلاث لغات، وتتبع طلبك خطوة بخطوة — كل ذلك في جيبك.",
-    tfSmall: "لأجهزة آيفون عبر", tfBig: "TestFlight",
-    gpSmall: "قريباً على", gpBig: "Google Play",
-    showTtl: "زورونا في المعرض", showSub: "شاهد الجهاز عن قرب قبل أن تشتريه",
-    addr: "رانية، حي نوروز، الشارع الرئيسي المزدوج، أسفل فرماني بقال",
-    mapCta: "افتح الخريطة", foot: "براند إلكترونيك — رانية",
-    feats: [
-      ["#1b7a5c","truck","توصيل سريع","نوصل طلبك إلى باب بيتك في رانية وكل المحافظات"],
-      ["#0e9cc7","cash","دفع عند الاستلام","افحص جهازك أولاً ثم ادفع — راحتك قبل كل شيء"],
-      ["#6366f1","shield","ضمان حقيقي","كل أجهزتنا أصلية ومعها ضمان الوكيل الرسمي"],
-      ["#a855f7","ai","مساعد ذكي","اسأل عن أي جهاز بثلاث لغات ويجيبك فوراً"]
-    ],
-    cats: [
-      ["tv","الشاشات والتلفزيونات","#3730a3","#6366f1"],
-      ["fridges","الثلاجات والمجمدات","#155e75","#22c3e6"],
-      ["laundry","الغسالات والنشافات","#1e40af","#60a5fa"],
-      ["cookers","الطباخات","#9a3412","#fb8c3c"],
-      ["ovens","الأفران والمايكروويف","#881337","#fb7185"],
-      ["dishwashers","غسالات الصحون","#6b21a8","#c084fc"]
-    ]
+var CONTENT = {
+  ku: {
+    name: "براند ئەلیکترۆنیک ڕانیە",
+    storeCta: "فرۆشگا",
+    whatsapp: "پەیوەندی بە واتساپ",
+    metaTitle: "براند ئەلیکترۆنیک ڕانیە | ئامێرە کارەباییەکانی ناوماڵ",
+    hero: {
+      title: "هەموو پێداویستییە کارەباییەکانی ماڵ، لە یەک شوێن",
+      subtitle: "نوێترین ئامێرە کارەباییەکانی ناوماڵ بە کوالێتی بەرز و گەرەنتی فەرمی.",
+      browse: "بینینی بەشەکان"
+    },
+    brandsTitle: "مارکەکان لە فرۆشگاکەمان",
+    categoriesTitle: "چیت بۆ ماڵەکەت دەوێت؟",
+    categoriesSubtitle: "بەشێک هەڵبژێرە، یان وەرە لە پێشانگاکەدا بە چاوی خۆت بیبینە.",
+    allCategories: "هەموو بەشەکان",
+    cats: {
+      tv: "تەلەفزیۆن", fridges: "سەلاجە و بەفرگر", laundry: "جلشۆر و وشککەرەوە",
+      cookers: "تەباخ", ovens: "فڕن و مایکرۆوەیڤ", dishwashers: "قاپشۆر"
+    },
+    why: {
+      title: "بۆچی براند؟",
+      items: [
+        { title: "گەرەنتی فەرمی", text: "ئامێرەکانمان بە گەرەنتی فەرمی دەفرۆشرێن." },
+        { title: "نوێترین ئامێرەکان", text: "مۆدێلە نوێیەکان بە کوالێتی بەرز." },
+        { title: "پێشانگای گەورە", text: "پێش کڕین، وەرە ئامێرەکە لە نزیکەوە ببینە." }
+      ]
+    },
+    followers: "فۆڵۆوەر",
+    reels: {
+      title: "لە ناو پێشانگاکەوە",
+      subtitle: "نوێترین ئامێر و ئۆفەرەکان لە ڤیدیۆکانماندا ببینە.",
+      watch: "بینین لە ئینستاگرام",
+      items: ["تەلەفزیۆنی نوێ", "شاشەکانی سامسۆنگ", "تەباخەکان"]
+    },
+    visit: {
+      title: "سەردانمان بکە لە ڕانیە",
+      address: "ڕانیە، گەڕەکی نەورۆز، دوو سایدی سەرەکی، خوار فەرمانی بەقاڵ",
+      directions: "ڕێگای گەیشتن"
+    },
+    rights: "هەموو مافەکان پارێزراون"
   },
-  ckb: {
-    brand: "براند ئەلیکترۆنیک", navCta: "بینینی کۆگا", kick: "شوومرەی ئامێری ناوماڵ — ڕانیە، گەڕەکی نووروز",
-    h1: "هەموو ئامێرەکانی ماڵەکەت، <span class='hl'>بە باشترین نرخ</span> لە یەک شوێن",
-    sub: "تەلەفزیۆن و سەلاجە و جلشۆر و چوخان لە سامسونگ و ئێل جی و هایسنس و هیتاشی — بە گەیاندنی خێرا، پارەدان لە کاتی وەرگرتن، و گەرەنتی ڕاستەقینە.",
-    cta1: "بینینی کۆگا", cta2: "ئەپەکە دابەزێنە",
-    catsTtl: "بەپێی بەش کڕین بکە", catsSub: "شەش بەش هەموو گۆشەیەکی ماڵەکەت دەگرێتەوە",
-    appTtl: "ئەپی براند — ئەزموونی کڕینی خێراتر و زیرەکتر",
-    appSub: "ئاگادارکردنەوەی ئۆفەرەکان لە کاتی دابەزینیان، یارمەتیدەرێکی زیرەک بە سێ زمان وەڵام دەداتەوە، و شوێنپێهەڵگرتنی داواکارییەکەت هەنگاو بە هەنگاو — هەمووی لە جیبتدایە.",
-    tfSmall: "بۆ ئایفۆن لە ڕێگەی", tfBig: "TestFlight",
-    gpSmall: "بەم زووانە لە", gpBig: "Google Play",
-    showTtl: "سەردانمان بکەن لە شوومرە", showSub: "ئامێرەکە لە نزیکەوە ببینە پێش کڕین",
-    addr: "ڕانیە، گەڕەکی نووروز، شەقامی گشتی دووڵایانە، لەخوار فرمانی بەقاڵ",
-    mapCta: "نەخشەکە بکەرەوە", foot: "براند ئەلیکترۆنیک — ڕانیە",
-    feats: [
-      ["#1b7a5c","truck","گەیاندنی خێرا","داواکارییەکەت دەگەیەنین بە دەرگای ماڵەکەت لە ڕانیە و هەموو پارێزگاکان"],
-      ["#0e9cc7","cash","پارەدان لە کاتی وەرگرتن","پێش پارەدان ئامێرەکە بپشکنە — ئارامی تۆ لە هەموو شتێک گرنگترە"],
-      ["#6366f1","shield","گەرەنتی ڕاستەقینە","هەموو ئامێرەکانمان ڕەسەنن و گەرەنتی بەکالەتی فەرمیان لەگەڵدایە"],
-      ["#a855f7","ai","یارمەتیدەری زیرەک","بە سێ زمان لەسەر هەر ئامێرێک بپرسە و یەکسەر وەڵامت دەداتەوە"]
-    ],
-    cats: [
-      ["tv","تەلەفزیۆن و شاشەکان","#3730a3","#6366f1"],
-      ["fridges","سەلاجە و بەفرگرەکان","#155e75","#22c3e6"],
-      ["laundry","جلشۆر و وشککەرەکان","#1e40af","#60a5fa"],
-      ["cookers","چوخانەکان","#9a3412","#fb8c3c"],
-      ["ovens","فرن و مایکرۆوێڤ","#881337","#fb7185"],
-      ["dishwashers","قاپشۆرەکان","#6b21a8","#c084fc"]
-    ]
+  ar: {
+    name: "براند ئەلیکترۆنیک رانية",
+    storeCta: "المتجر",
+    whatsapp: "راسلنا على واتساب",
+    metaTitle: "براند إلكترونيك رانية | الأجهزة الكهربائية المنزلية",
+    hero: {
+      title: "كل أجهزة بيتك الكهربائية في مكان واحد",
+      subtitle: "أحدث الأجهزة الكهربائية المنزلية بجودة عالية وضمان رسمي.",
+      browse: "تصفّح الأقسام"
+    },
+    brandsTitle: "ماركات تجدها في متجرنا",
+    categoriesTitle: "ماذا يحتاج بيتك؟",
+    categoriesSubtitle: "اختر قسماً، أو تفضّل إلى المعرض وشاهد الأجهزة بنفسك.",
+    allCategories: "جميع الأقسام",
+    cats: {
+      tv: "الشاشات والتلفزيونات", fridges: "الثلاجات والمجمدات", laundry: "الغسالات والنشافات",
+      cookers: "الطباخات", ovens: "الأفران والمايكروويف", dishwashers: "غسالات الصحون"
+    },
+    why: {
+      title: "لماذا براند؟",
+      items: [
+        { title: "ضمان رسمي", text: "أجهزتنا تُباع بضمان رسمي." },
+        { title: "أحدث الأجهزة", text: "موديلات حديثة بجودة عالية." },
+        { title: "معرض واسع", text: "شاهد الجهاز عن قرب قبل أن تشتريه." }
+      ]
+    },
+    followers: "متابع",
+    reels: {
+      title: "من داخل المعرض",
+      subtitle: "شاهد أحدث الأجهزة والعروض في مقاطعنا.",
+      watch: "شاهد على إنستغرام",
+      items: ["تلفزيونات جديدة", "شاشات سامسونج", "الطباخات"]
+    },
+    visit: {
+      title: "زورونا في رانية",
+      address: "رانية، حي نوروز، الشارع الرئيسي المزدوج، أسفل فرماني بقال",
+      directions: "الاتجاهات إلى المتجر"
+    },
+    rights: "جميع الحقوق محفوظة"
   },
   en: {
-    brand: "Brand Electronic", navCta: "Browse the store", kick: "Home appliances showroom — Ranya, Nawroz",
-    h1: "Every appliance your home needs, <span class='hl'>at the best prices</span>, in one place",
-    sub: "TVs, fridges, washers and cookers from Samsung, LG, Hisense and Hitachi — fast delivery, cash on delivery, and a warranty you can trust.",
-    cta1: "Browse the store", cta2: "Get the app",
-    catsTtl: "Shop by section", catsSub: "Six sections covering every corner of your home",
-    appTtl: "The Brand app — faster, smarter shopping",
-    appSub: "Offer alerts the moment they drop, an AI assistant answering in three languages, and step-by-step order tracking — all in your pocket.",
-    tfSmall: "for iPhone via", tfBig: "TestFlight",
-    gpSmall: "soon on", gpBig: "Google Play",
-    showTtl: "Visit our showroom", showSub: "See the appliance up close before you buy",
-    addr: "Ranya, Nawroz quarter, the double main street, below Farmani Baqal",
-    mapCta: "Open the map", foot: "Brand Electronic — Ranya",
-    feats: [
-      ["#1b7a5c","truck","Fast delivery","We bring your order to your door in Ranya and every governorate"],
-      ["#0e9cc7","cash","Cash on delivery","Inspect your appliance first, then pay — your comfort first"],
-      ["#6366f1","shield","Real warranty","Every device is original with the official agent warranty"],
-      ["#a855f7","ai","AI assistant","Ask about any device in three languages, answered instantly"]
-    ],
-    cats: [
-      ["tv","TVs & screens","#3730a3","#6366f1"],
-      ["fridges","Fridges & freezers","#155e75","#22c3e6"],
-      ["laundry","Washers & dryers","#1e40af","#60a5fa"],
-      ["cookers","Cookers","#9a3412","#fb8c3c"],
-      ["ovens","Ovens & microwaves","#881337","#fb7185"],
-      ["dishwashers","Dishwashers","#6b21a8","#c084fc"]
-    ]
+    name: "Brand Electronic Ranya",
+    storeCta: "Store",
+    whatsapp: "Message us on WhatsApp",
+    metaTitle: "Brand Electronic Ranya | Home appliances",
+    hero: {
+      title: "Every appliance your home needs, in one place",
+      subtitle: "The latest home electrical appliances, high quality, with official warranty.",
+      browse: "Browse categories"
+    },
+    brandsTitle: "Brands you will find in our store",
+    categoriesTitle: "What does your home need?",
+    categoriesSubtitle: "Pick a category, or visit the showroom and see the appliances yourself.",
+    allCategories: "All categories",
+    cats: {
+      tv: "Televisions", fridges: "Fridges & freezers", laundry: "Washers & dryers",
+      cookers: "Cookers", ovens: "Ovens & microwaves", dishwashers: "Dishwashers"
+    },
+    why: {
+      title: "Why Brand?",
+      items: [
+        { title: "Official warranty", text: "Our appliances are sold with an official warranty." },
+        { title: "Latest appliances", text: "Current models, high quality." },
+        { title: "A large showroom", text: "See an appliance up close before you buy it." }
+      ]
+    },
+    followers: "followers",
+    reels: {
+      title: "Inside the showroom",
+      subtitle: "See the newest appliances and offers in our videos.",
+      watch: "Watch on Instagram",
+      items: ["New televisions", "Samsung screens", "Cookers"]
+    },
+    visit: {
+      title: "Visit us in Ranya",
+      address: "Nawroz quarter, main dual carriageway, below Farmani Baqal, Ranya",
+      directions: "Get directions"
+    },
+    rights: "All rights reserved"
   }
 };
 
-const ICONS = {
-  truck: '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 8h13v9H1z"/><path d="M14 11h4l3 3v3h-7z"/><circle cx="6" cy="19" r="1.8"/><circle cx="17.5" cy="19" r="1.8"/></svg>',
-  cash: '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6 12h.01M18 12h.01"/></svg>',
-  shield: '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l8 3.5v5.2c0 5-3.4 9.4-8 11.3-4.6-1.9-8-6.3-8-11.3V5.5z"/><path d="M8.8 12l2.2 2.2 4.2-4.4"/></svg>',
-  ai: '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9z"/></svg>'
-};
-const CATICON = '<svg class="bigic" width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="14" rx="2"/><path d="M8 21h8"/></svg>';
+var BRANDS = ["SAMSUNG","LG","Hisense","HITACHI","Mondo","RED","Vio","Onyx","Beko","Green","RK","Turbo","VGO","Sokany","Modex","Climax","Xiaomi","Raf","Kozano","Nawal","Rotalina"];
 
-function apply(lang) {
-  const d = T[lang] || T.ar;
-  document.documentElement.lang = lang;
+var CATEGORIES = [
+  { id: "tv", img: "/landing/tv-wall.jpg" },
+  { id: "fridges", img: "/landing/fridges.jpg" },
+  { id: "laundry", img: "/landing/dryer.jpg" },
+  { id: "cookers", img: "/landing/cookers.jpg" },
+  { id: "ovens", img: "/landing/ovens.jpg" },
+  { id: "dishwashers", img: "/landing/dishwasher.jpg" }
+];
+
+var REELS = [
+  { image: "/landing/tv.jpg", href: "https://www.instagram.com/brand_electronic_ranya/reel/DhdFUqqoYt-/" },
+  { image: "/landing/samsung.jpg", href: "https://www.instagram.com/brand_electronic_ranya/reel/DhYlBOtNsHD/" },
+  { image: "/landing/stoves.jpg", href: "https://www.instagram.com/brand_electronic_ranya/reel/DhLu16shAfP/" }
+];
+
+var WHY_ICONS = [
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z"/><path d="m9 12 2 2 4-4"/></svg>',
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/><path d="M20 3v4"/><path d="M22 5h-4"/></svg>',
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4"/><path d="M2 7h20"/><path d="M22 7v3a2 2 0 0 1-2 2 2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 16 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 12 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 8 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 4 12a2 2 0 0 1-2-2V7"/></svg>'
+];
+
+var PLAY_ICON = '<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>';
+
+function get(obj, path) {
+  return path.split(".").reduce(function (o, k) { return o && o[k]; }, obj);
+}
+
+function renderDynamic(t) {
+  var grid = document.getElementById("cat-grid");
+  grid.innerHTML = CATEGORIES.map(function (c) {
+    return '<li><a class="cat-card" href="/category/' + c.id + '">' +
+      '<img src="' + c.img + '" alt="" loading="lazy" />' +
+      '<span class="caption">' + t.cats[c.id] + '</span></a></li>';
+  }).join("");
+
+  document.getElementById("why-grid").innerHTML = t.why.items.map(function (item, i) {
+    return '<li class="why-item">' + WHY_ICONS[i % WHY_ICONS.length] +
+      '<h3>' + item.title + '</h3><p>' + item.text + '</p></li>';
+  }).join("");
+
+  document.getElementById("reels-row").innerHTML = REELS.map(function (reel, i) {
+    return '<li><a class="reel-card" href="' + reel.href + '" target="_blank" rel="noopener noreferrer">' +
+      '<img src="' + reel.image + '" alt="" loading="lazy" />' +
+      '<span class="play"><span>' + PLAY_ICON + '</span></span>' +
+      '<span class="meta"><span class="t">' + (t.reels.items[i] || "") + '</span>' +
+      '<span class="w">' + t.reels.watch + '</span></span></a></li>';
+  }).join("");
+}
+
+function applyLang(lang) {
+  var t = CONTENT[lang] || CONTENT.ku;
+  document.documentElement.lang = lang === "ku" ? "ckb" : lang;
   document.documentElement.dir = lang === "en" ? "ltr" : "rtl";
-  document.querySelectorAll("[data-t]").forEach(function (el) { const k = el.dataset.t; if (d[k]) el.textContent = d[k]; });
-  document.querySelectorAll("[data-t-html]").forEach(function (el) { const k = el.dataset.tHtml; if (d[k]) el.innerHTML = d[k]; });
-  document.querySelectorAll(".langs button").forEach(function (b) { b.classList.toggle("on", b.dataset.lang === lang); });
-  document.getElementById("feats").innerHTML = d.feats.map(function (f) {
-    return '<div class="feat"><span class="ic" style="background:' + f[0] + '">' + ICONS[f[1]] + '</span><b>' + f[2] + '</b><span>' + f[3] + '</span></div>';
-  }).join("");
-  document.getElementById("cats").innerHTML = d.cats.map(function (c) {
-    const shopNow = lang === "en" ? "Shop now" : lang === "ckb" ? "ئێستا بکڕە" : "تسوّق الآن";
-    const arrow = lang === "en" ? " →" : " ←";
-    return '<a class="cat" href="/category/' + c[0] + '" style="--c1:' + c[2] + ';--c2:' + c[3] + '">' + CATICON + '<span class="cn">' + c[1] + '</span><span class="cc">' + shopNow + arrow + '</span></a>';
-  }).join("");
-  document.title = lang === "en" ? "Brand Electronic — Ranya | Home appliances" : lang === "ckb" ? "براند ئەلیکترۆنیک — ڕانیە" : "براند إلكترونيك — رانية | أجهزة بيتك الكهربائية";
-  try { localStorage.setItem("land-lang", lang); } catch (e) {}
+  document.title = t.metaTitle;
+  document.querySelectorAll("[data-i18n]").forEach(function (el) {
+    var v = get(t, el.getAttribute("data-i18n"));
+    if (typeof v === "string") el.textContent = v;
+  });
+  document.querySelectorAll(".lang-group button").forEach(function (b) {
+    b.classList.toggle("active", b.getAttribute("data-lang") === lang);
+  });
+  renderDynamic(t);
+  try { localStorage.setItem("landing-lang", lang); } catch (e) {}
 }
-document.getElementById("langs").addEventListener("click", function (e) { const b = e.target.closest("button"); if (b) apply(b.dataset.lang); });
-let lang = "";
-try { lang = localStorage.getItem("land-lang") || ""; } catch (e) {}
-if (!lang) {
-  const nav = (navigator.language || "").toLowerCase();
-  lang = nav.startsWith("ku") || nav.startsWith("ckb") ? "ckb" : nav.startsWith("en") ? "en" : "ar";
+
+function buildMarquee() {
+  var track = document.getElementById("marquee-track");
+  var one = "<ul>" + BRANDS.map(function (b) { return "<li>" + b + "</li>"; }).join("") + "</ul>";
+  track.innerHTML = one + one + one;
 }
-apply(lang);
+
+function startMarquee() {
+  var el = document.getElementById("marquee");
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  var paused = false;
+  var last = performance.now();
+  el.addEventListener("pointerenter", function () { paused = true; });
+  el.addEventListener("pointerleave", function () { paused = false; });
+  function step(now) {
+    var dt = now - last;
+    last = now;
+    if (!paused) {
+      var x = el.scrollLeft + dt * 0.07;
+      var third = el.scrollWidth / 3;
+      if (third > 0 && x >= third) x -= third;
+      el.scrollLeft = x;
+    }
+    requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+
+buildMarquee();
+var initial = "ku";
+try { initial = localStorage.getItem("landing-lang") || "ku"; } catch (e) {}
+applyLang(initial);
+startMarquee();
+document.getElementById("year").textContent = String(new Date().getFullYear());
+document.querySelectorAll(".lang-group button").forEach(function (b) {
+  b.addEventListener("click", function () { applyLang(b.getAttribute("data-lang")); });
+});
 </script>
 </body>
 </html>
