@@ -1,0 +1,8 @@
+name = "brand-front"
+main = "worker.js"
+compatibility_date = "2025-12-01"
+
+routes = [
+  { pattern = "brandelectronic.store", custom_domain = true },
+  { pattern = "www.brandelectronic.store", custom_domain = true },
+]
